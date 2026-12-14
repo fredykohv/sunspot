@@ -89,7 +89,7 @@ $('next').onclick = () => selectDate(selected.toPlainDate().add({ days: 1 }).toS
 selectDate(date.value);
 
 try {
-  const response = await fetch('/nieuwmarkt.json');
+  const response = await fetch('./nieuwmarkt.json');
   if (!response.ok) throw new Error(`Map request returned ${response.status}`);
   const data = await response.json();
   $('extent').textContent = `${data.width} × ${data.height} m`;
@@ -98,6 +98,6 @@ try {
   map.setSun(sunAt(selected));
   $('status').hidden = true;
 } catch (error) {
-  $('status').textContent = 'Map unavailable. Check the local map file and reload.';
+  $('status').textContent = 'Map unavailable. Reload the page to try again.';
   console.error(error);
 }

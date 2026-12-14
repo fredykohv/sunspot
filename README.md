@@ -1,5 +1,7 @@
 # SunSpot
 
+[Open the live map](https://fredykohv.github.io/sunspot/)
+
 Explore which parts of **Nieuwmarkt, Amsterdam** are likely to get direct sun at a chosen local time. This is a clear-sky geometry model, not a weather forecast. The map covers 600 × 460 m, with De Waag near the center.
 
 ## Run locally
@@ -73,4 +75,8 @@ Run `npm test` for reference bearings, lengths, night and DST transitions. `npm 
 
 For a visual check, compare De Waag at 09:00 and 17:00 on 21 June. Its shadow should move from west to east-northeast. Switch to 21 December at 17:00: the whole ground should be dark and the clock should read CET.
 
-**Next fresh session:** start from the milestone 02 commit containing this README, not the empty initial `main`. Keep Nieuwmarkt as the pilot. Before expanding coverage, measure another date and sun direction, preferably with surveyed ground marks and a simpler roofline. Check whether the discrepancy repeats before changing the model. Keep the original observations separate from any new ones.
+**Next fresh session:** Keep Nieuwmarkt as the pilot. Before expanding coverage, measure another date and sun direction, preferably with surveyed ground marks and a simpler roofline. Check whether the discrepancy repeats before changing the model. Keep the original observations separate from any new ones.
+
+## Publication
+
+The [Pages workflow](https://github.com/fredykohv/sunspot/actions/workflows/pages.yml) tests and builds each push to `main`. Only `dist/` is deployed. Tags named `milestone-NN` preserve the source at each milestone. The deployed build includes [library notices](https://fredykohv.github.io/sunspot/licenses.txt) and the [DM Sans license](https://fredykohv.github.io/sunspot/dm-sans-license.txt).
