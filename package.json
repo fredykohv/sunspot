@@ -1,0 +1,20 @@
+{
+  "name": "sunspot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "test": "node --test",
+    "refresh-map": "node scripts/refresh-map.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@js-temporal/polyfill": "0.5.1",
+    "lucide": "1.91.0",
+    "suncalc": "2.1.4"
+  },
+  "devDependencies": {
+    "vite": "8.4.3"
+  }
+}

@@ -1,0 +1,103 @@
+import {
+  CalendarDays, ChevronLeft, ChevronRight, Info, LocateFixed, MapPin, Minus, Moon,
+  Plus, Sun, Sunrise, Sunset, X, createIcons,
+} from 'lucide';
+import { daylightTimes, localDay, step, sunAt } from './solar.js';
+import { createMap } from './map.js';
+
+createIcons({ icons: {
+  CalendarDays, ChevronLeft, ChevronRight, Info, LocateFixed, MapPin, Minus,
+  Moon, Plus, Sun, Sunrise, Sunset, X,
+} });
+const $ = (id) => document.getElementById(id);
+const info = document.querySelector('dialog');
+$('about').onclick = () => info.showModal();
+$('close').onclick = () => info.close();
+
+const date = $('date');
+const slider = $('time');
+let day;
+let selected;
+let map;
+
+function selectTime() {
+  selected = day.at(slider.valueAsNumber);
+  const time = selected.toPlainTime().toString({ smallestUnit: 'minute' });
+  const zone = selected.offset === '+02:00' ? 'CEST' : 'CET';
+  const sun = sunAt(selected);
+  const night = sun.altitude <= 0;
+  document.body.classList.toggle('dark', night);
+  $('clock').value = time;
+  $('zone').textContent = zone;
+  $('elevation').textContent = night ? 'No direct sun' : `Sun height ${Math.round(sun.altitude)}°`;
+  slider.setAttribute('aria-valuetext', `${time} ${zone}`);
+  $('marker').style.left = `${100 * slider.valueAsNumber / slider.max}%`;
+  $('marker').style.height = `${altitudeY(sun.altitude)}%`;
+  map?.setSun(sun);
+}
+
+function altitudeY(altitude) {
+  return Math.max(0, altitude) * 1.35;
+}
+
+function selectDate(value) {
+  day = localDay(value);
+  const noon = day.at(day.elapsed(12, 0));
+  date.value = value;
+  $('date-text').textContent = noon.toPlainDate().toLocaleString('en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric',
+  });
+  $('previous').disabled = value === date.min;
+  $('next').disabled = value === date.max;
+  const { sunrise, sunset } = daylightTimes(noon);
+  $('rise').textContent = sunrise;
+  $('set').textContent = sunset;
+  slider.step = step;
+  slider.max = day.minutes - step;
+  slider.value = day.elapsed(selected?.hour ?? 17, selected?.minute ?? 0);
+
+  const points = [];
+  for (let elapsed = 0; elapsed < day.minutes; elapsed += step) {
+    const { altitude } = sunAt(day.at(elapsed));
+    if (altitude > 0) points.push([1000 * elapsed / slider.max, 100 - altitudeY(altitude)]);
+  }
+  const path = `M${points[0][0]},100 L${points.join(' ')} L${points.at(-1)[0]},100`;
+  $('curve').setAttribute('d', path);
+  $('area').setAttribute('d', path + 'Z');
+  $('track').style.setProperty('--rise', `${points[0][0] / 10}%`);
+  $('track').style.setProperty('--set', `${points.at(-1)[0] / 10}%`);
+  $('ticks').replaceChildren();
+  for (let hour = 0; hour <= 24; hour += 4) {
+    const tick = document.createElement('span');
+    tick.textContent = hour === 24 ? '23:55' : `${String(hour).padStart(2, '0')}:00`;
+    tick.style.left = `${hour === 24 ? 100 : 100 * day.elapsed(hour, 0) / slider.max}%`;
+    $('ticks').append(tick);
+  }
+  selectTime();
+}
+
+slider.oninput = selectTime;
+date.onchange = () => {
+  if (date.reportValidity()) selectDate(date.value);
+};
+date.onblur = () => {
+  if (!date.value || !date.validity.valid) date.value = selected.toPlainDate().toString();
+};
+date.onclick = () => date.showPicker?.();
+$('previous').onclick = () => selectDate(selected.toPlainDate().subtract({ days: 1 }).toString());
+$('next').onclick = () => selectDate(selected.toPlainDate().add({ days: 1 }).toString());
+selectDate(date.value);
+
+try {
+  const response = await fetch('/nieuwmarkt.json');
+  if (!response.ok) throw new Error(`Map request returned ${response.status}`);
+  const data = await response.json();
+  $('extent').textContent = `${data.width} × ${data.height} m`;
+  $('omitted').textContent = `${data.omitted} roof sections without usable heights were excluded.`;
+  map = createMap(data);
+  map.setSun(sunAt(selected));
+  $('status').hidden = true;
+} catch (error) {
+  $('status').textContent = 'Map unavailable. Check the local map file and reload.';
+  console.error(error);
+}

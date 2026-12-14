@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SunSpot · Nieuwmarkt, Amsterdam</title>
+    <link rel="icon" href="/sunspot.svg">
+    <link rel="stylesheet" href="/src/style.css">
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1><img src="/sunspot.svg" width="36" height="36" alt="">SunSpot</h1>
+      <div class="location"><i data-lucide="map-pin"></i>Nieuwmarkt, Amsterdam</div>
+      <button id="about" aria-label="About this map"><i data-lucide="info"></i><span>About this map</span></button>
+    </header>
+    <main>
+      <div id="map" tabindex="0" role="region" aria-label="Nieuwmarkt shadow map. Drag or use arrow keys to pan, plus and minus to zoom, Home to reset.">
+        <canvas id="ground"></canvas>
+        <canvas id="shadows"></canvas>
+        <canvas id="buildings"></canvas>
+      </div>
+      <div class="legend panel">
+        <span id="sunlit"><b></b>Sunlit</span>
+        <span id="shade"><b></b>Shadow</span>
+        <span id="night"><i data-lucide="moon"></i>Sun below horizon</span>
+        <span><b></b>Building</span>
+        <small>Estimated heights · <span id="extent"></span> area</small>
+      </div>
+      <div class="navigation">
+        <div class="compass panel" aria-label="North is up">N
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 1 18 19 10 15 2 19Z" fill="#23313a"/>
+            <path d="M10 1 18 19 10 15Z" fill="#87929a"/>
+          </svg>
+        </div>
+        <div class="panel zoom">
+          <button id="zoom-in" aria-label="Zoom in"><i data-lucide="plus"></i></button>
+          <button id="zoom-out" aria-label="Zoom out"><i data-lucide="minus"></i></button>
+        </div>
+        <button class="panel" id="reset" aria-label="Reset map view" title="Reset map view"><i data-lucide="locate-fixed"></i></button>
+      </div>
+      <div id="scale"></div>
+      <section class="panel controls" aria-label="Date and local time">
+        <div class="toolbar">
+          <div class="time">
+            <output for="time" id="clock"></output>
+            <span id="zone"></span>
+          </div>
+          <div class="date">
+            <button id="previous" aria-label="Previous day"><i data-lucide="chevron-left"></i></button>
+            <label>
+              <i data-lucide="calendar-days"></i><span id="date-text"></span>
+              <input type="date" id="date" min="2000-01-01" max="2099-12-31" value="2026-06-21" aria-label="Date in Amsterdam" required>
+            </label>
+            <button id="next" aria-label="Next day"><i data-lucide="chevron-right"></i></button>
+          </div>
+        </div>
+        <div class="timeline">
+          <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#ffca44" stop-opacity=".48"/>
+                <stop offset="1" stop-color="#ffdc7d" stop-opacity=".12"/>
+              </linearGradient>
+            </defs>
+            <path id="area" fill="url(#glow)"/>
+            <path id="curve" fill="none" stroke="#f4ad15" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div id="track"></div>
+          <div id="marker"><span><i data-lucide="sun"></i><i data-lucide="moon"></i></span></div>
+          <div id="ticks"></div>
+          <input id="time" type="range" aria-label="Local time in Amsterdam">
+        </div>
+        <div class="readings">
+          <span><i data-lucide="sunrise"></i>Sunrise <strong id="rise"></strong></span>
+          <span id="elevation"></span>
+          <span><i data-lucide="sunset"></i>Sunset <strong id="set"></strong></span>
+        </div>
+      </section>
+      <div class="credit">
+        <a href="https://docs.3dbag.nl/en/copyright">© 3DBAG by tudelft3d and 3DGI</a> ·
+        <a href="https://api.pdok.nl/kadaster/bgt/ogc/v1">Kadaster BGT</a> ·
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+      </div>
+      <div id="status" role="status">Loading map…</div>
+    </main>
+    <dialog aria-labelledby="title">
+      <button id="close" aria-label="Close"><i data-lucide="x"></i></button>
+      <h2 id="title">About this map</h2>
+      <p>SunSpot estimates where sunlight reaches the ground in clear skies. Drag the sun to change Amsterdam time. Pan and zoom to explore, or use the arrow and +/− keys on the map.</p>
+      <h3>Estimated building heights</h3>
+      <p>Each roof section is a flat block with an estimated height above the ground. Sloped roofs, trees, awnings, terrain and weather are not included in the shadows. Tree dots are for orientation only.</p>
+      <h3>Limited coverage</h3>
+      <p>Only 600 × 460 m around Nieuwmarkt is shown. Buildings up to 100 m beyond the edges are included. Distant shadows may be missing, especially when the sun is low. The buildings do not change with the date.</p>
+      <p>Sunrise and sunset refer to the top of the sun. Shadows use its center, so they start a little later and end a little earlier.</p>
+      <p class="sources">Adapted from <a href="https://docs.3dbag.nl/en/copyright">© 3DBAG by tudelft3d and 3DGI</a> and <a href="https://api.pdok.nl/kadaster/bgt/ogc/v1">Kadaster BGT</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Geometry selected by area, converted to local coordinates and rounded. <span id="omitted"></span></p>
+    </dialog>
+  </body>
+</html>
