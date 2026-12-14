@@ -1,4 +1,4 @@
-import { shadowVector } from './solar.js';
+import { mapShadowVector } from './solar.js';
 
 // Selected BGT labels, in local metres with clockwise screen angles.
 const labels = [
@@ -56,28 +56,32 @@ function prepareBlock({ h, rings }) {
   return { h, rings, left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
 }
 
-function drawShadow(ctx, block, dx, dy) {
+export function forEachShadowStrip(block, dx, dy, visit) {
   // Every shadow point outside the footprint crosses an edge in the sweep.
   // Wind the strips alike so overlaps form a union, including inside courtyards.
-  ctx.beginPath();
   for (const ring of block.rings) {
     let [x, y] = ring.at(-1);
     for (const [u, v] of ring) {
-      ctx.moveTo(x, y);
       if ((u - x) * dy > (v - y) * dx) {
-        ctx.lineTo(u, v);
-        ctx.lineTo(u + dx, v + dy);
-        ctx.lineTo(x + dx, y + dy);
+        visit(x, y, u, v, u + dx, v + dy, x + dx, y + dy);
       } else {
-        ctx.lineTo(x + dx, y + dy);
-        ctx.lineTo(u + dx, v + dy);
-        ctx.lineTo(u, v);
+        visit(x, y, x + dx, y + dy, u + dx, v + dy, u, v);
       }
-      ctx.closePath();
       x = u;
       y = v;
     }
   }
+}
+
+function drawShadow(ctx, block, dx, dy) {
+  ctx.beginPath();
+  forEachShadowStrip(block, dx, dy, (x1, y1, x2, y2, x3, y3, x4, y4) => {
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.lineTo(x3, y3);
+    ctx.lineTo(x4, y4);
+    ctx.closePath();
+  });
   ctx.fill();
 }
 
@@ -259,8 +263,7 @@ export function createMap(data) {
   document.fonts.ready.then(() => schedule());
   return {
     setSun(sun) {
-      // True north points 0.385 degrees clockwise from RD grid north here.
-      vector = shadowVector({ ...sun, azimuth: sun.azimuth + 0.385 });
+      vector = mapShadowVector(sun);
       schedule(false);
     },
   };

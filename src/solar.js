@@ -5,6 +5,8 @@ const zone = 'Europe/Amsterdam';
 const latitude = 52.372436;
 const longitude = 4.900687;
 const radians = Math.PI / 180;
+// True north points clockwise from RD grid north at Nieuwmarkt.
+export const gridConvergence = 0.385;
 export const step = 5;
 
 // Count elapsed minutes, not clock labels: a local day can have 23 or 25 hours.
@@ -37,4 +39,8 @@ export function shadowVector({ altitude, azimuth }) {
   if (altitude <= 0) return null;
   const length = 1 / Math.tan(altitude * radians);
   return { x: -Math.sin(azimuth * radians) * length, y: Math.cos(azimuth * radians) * length };
+}
+
+export function mapShadowVector(sun) {
+  return shadowVector({ ...sun, azimuth: sun.azimuth + gridConvergence });
 }

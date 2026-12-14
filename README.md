@@ -36,10 +36,41 @@ The extract selects features by bounds, drops unused properties, converts coordi
 
 The model assumes level ground and solid vertical walls. It omits roof slopes, trees, awnings, terrain, weather and changes to buildings over time. Low sun can carry shadows from beyond the buffer: a 20 m building casts about 113 m of shadow at 10°. A yellow patch near the boundary is less certain, not a guarantee of sun on a particular table.
 
+## Milestone 02: De Waag ground shadow
+
+On **21 April 2020 at about 13:28 CEST**, SunSpot put the northern tip of a turret shadow **about 1.4 m too far north** on the brick road northwest of De Waag. The western edge at the kerb agreed within measurement uncertainty. These are two directional comparisons of **one shadow at one time**, not a general accuracy estimate. No roof heights or model parameters were changed.
+
+Run `node --test test/waag.test.js` offline after `npm ci`. It reconstructs the observations from camera positions and image columns, then intersects the map's actual swept strips with two open-road transects. Coordinates below are local metres `(east − 121868, 487285 − north)` in RD New. Extra digits let you reproduce the calculation, not infer centimetre accuracy.
+
+| Feature | Observed (x, y) | First predicted shadow (x, y) | Model minus observation |
+| --- | --- | --- | --- |
+| North rim of the small round shadow at the pointed tip, not its centre | (−36.855, −57.671) | (−36.855, −59.058) | 1.39 m north |
+| Shadow crossing the road-side foot of the kerb by the planters | (−38.238, −51.318) | (−38.254, −51.318) | 0.02 m west |
+
+For the tip, scan south from `y = −64` to `−54` at the observed x. For the kerb, scan east from `x = −44` to `−36` at the observed y. The first entry into any strip gives the edge of the combined shadow before pixel rounding. Both come from the 15.71 m roof section. These are not shortest distances to arbitrary shadow boundaries.
+
+### Recheck the observation
+
+Source: [Gemeente Amsterdam, Kernregistratie Panoramabeelden](https://data.overheid.nl/en/dataset/jtwywakh0dstkg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The table and test use transformed camera coordinates and manual image measurements; no photos are bundled. Open each frame's metadata and follow `_links.equirectangular_medium.href` (4000 × 2000). Pixel pairs are approximate `(column, row)` from the upper left. Pick the middle of the light transition, away from the mottled tree shadow.
+
+| Frame | `timestamp` on 2020-04-21 (UTC) | Tip | Kerb |
+| --- | --- | --- | --- |
+| [1713](https://api.data.amsterdam.nl/panorama/panoramas/TMX7316010203-001664_pano_0000_001713/?format=json) | 11:28:15.040150Z | (718, 1170) | |
+| [1714](https://api.data.amsterdam.nl/panorama/panoramas/TMX7316010203-001664_pano_0000_001714/?format=json) | 11:28:15.849940Z | | (375, 1165) |
+| [1715](https://api.data.amsterdam.nl/panorama/panoramas/TMX7316010203-001664_pano_0000_001715/?format=json) | 11:28:16.615000Z | (2075, 1350) | |
+| [1716](https://api.data.amsterdam.nl/panorama/panoramas/TMX7316010203-001664_pano_0000_001716/?format=json) | 11:28:17.324960Z | (2275, 1158) | (2740, 1475) |
+| [1717](https://api.data.amsterdam.nl/panorama/panoramas/TMX7316010203-001664_pano_0000_001717/?format=json) | 11:28:17.984950Z | | (2456, 1182) |
+
+1. Convert `geometry.coordinates` (longitude, latitude) with `pyproj.Transformer.from_crs(4326, 28992, always_xy=True).transform(lon, lat)` (PROJ 9.8.1, inverse of Amersfoort to WGS 84 (4) + RD New). Apply the local origin and y reversal above.
+2. Treat the panorama centre as north, not the vehicle heading. For each column `u`, the clockwise grid bearing in degrees is `(u − 2000) × 0.09 + 0.385`. Fit the point that minimizes the sum of squared perpendicular distances to the three sightlines. No camera height, solar angle or predicted roof position enters the fit. Rows help identify the feature but are not used in the fit.
+3. Use the middle exposure for each comparison (1715 and 1716 respectively). The test evaluates all three recorded instants per feature at the solar library's millisecond precision, **not** the five-minute slider setting. The predicted crossings move less than 0.01 m over each sequence. Test tolerances guard the calculation, not real-world accuracy.
+
+**Uncertainty.** As a check on orientation and registration, the same fit to the tree trunk by the bench (columns 2968, 2725, 2599 in 1715–1717) lands about 0.21 m from its BGT point `(−31.04, −54.82)`. Shifting each of the three picked columns by ±10 pixels in all eight combinations moved the fitted tip by up to 0.21 m and the kerb point by 0.30 m. This is a sensitivity check, not a confidence interval. Panorama stitching, common camera or grid offsets, the fuzzy shadow rim and changes between the 2020 street scene and the map snapshot are not bounded by it. The kerb difference is too small to resolve. The tip discrepancy alone cannot identify a height error in a flat-roof model of a pointed turret.
+
 ## Verification and handoff
 
 Run `npm test` for reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
 
 For a visual check, compare De Waag at 09:00 and 17:00 on 21 June. Its shadow should move from west to east-northeast. Switch to 21 December at 17:00: the whole ground should be dark and the clock should read CET.
 
-**Next fresh session:** start from the commit containing this README, not the empty initial `main`. Keep this pilot as the baseline. Before expanding coverage, compare the predicted edge of De Waag's shadow with a timestamped on-site observation. Solar reference tests do not validate the roof estimates.
+**Next fresh session:** start from the milestone 02 commit containing this README, not the empty initial `main`. Keep Nieuwmarkt as the pilot. Before expanding coverage, measure another date and sun direction, preferably with surveyed ground marks and a simpler roofline. Check whether the discrepancy repeats before changing the model. Keep the original observations separate from any new ones.
