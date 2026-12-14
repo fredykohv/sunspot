@@ -69,13 +69,34 @@ Source: [Gemeente Amsterdam, Kernregistratie Panoramabeelden](https://data.overh
 
 **Uncertainty.** As a check on orientation and registration, the same fit to the tree trunk by the bench (columns 2968, 2725, 2599 in 1715–1717) lands about 0.21 m from its BGT point `(−31.04, −54.82)`. Shifting each of the three picked columns by ±10 pixels in all eight combinations moved the fitted tip by up to 0.21 m and the kerb point by 0.30 m. This is a sensitivity check, not a confidence interval. Panorama stitching, common camera or grid offsets, the fuzzy shadow rim and changes between the 2020 street scene and the map snapshot are not bounded by it. The kerb difference is too small to resolve. The tip discrepancy alone cannot identify a height error in a flat-roof model of a pointed turret.
 
+## Milestone 03: East side of Nieuwmarkt
+
+On **17 June 2025 at about 11:02 CEST**, the building shadow reached **about 1.7 m farther west** across the brick road than SunSpot predicted. The sun was at 118° true azimuth and 48° altitude, compared with 176° and 50° for De Waag. Here the model **underestimated** the reach of the shadow. The 2020 turret tip extended too far in the model. Neither result supports a common height correction. The model and map data are unchanged.
+
+### Recheck the observation
+
+Run `node --test test/nieuwmarkt.test.js` offline. The four frames below show **one** corner, not four independent samples. Source: [Gemeente Amsterdam, Kernregistratie Panoramabeelden](https://data.overheid.nl/en/dataset/jtwywakh0dstkg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Only transformed camera positions and manual measurements are included. For each frame, use `_links.equirectangular_medium.href` (4000 × 2000) and the metadata `timestamp`, not the recording name. Apply the coordinate conversion and sightline fit from milestone 02 to all four views.
+
+| Frame | 17 June 2025 (UTC) | Shadow (column, row) | Kerb joint (column, row) | Tree column |
+| --- | --- | --- | --- | --- |
+| [3646](https://api.data.amsterdam.nl/panorama/panoramas/recording_2025-06-17_08-04-10_03646/?format=json) | 09:01:36Z | (2008, 1176) | (1967, 1165) | 1404 |
+| [3647](https://api.data.amsterdam.nl/panorama/panoramas/recording_2025-06-17_08-04-10_03647/?format=json) | 09:01:37Z | (1664, 1360) | (1625, 1308) | 965 |
+| [3648](https://api.data.amsterdam.nl/panorama/panoramas/recording_2025-06-17_08-04-10_03648/?format=json) | 09:01:38Z | (725, 1316) | (818, 1291) | 683 |
+| [3649](https://api.data.amsterdam.nl/panorama/panoramas/recording_2025-06-17_08-04-10_03649/?format=json) | 09:01:39Z | (450, 1156) | (502, 1153) | 542 |
+
+In 3646, follow the white centre line north toward the chequered speed hump. Where the broad building shadow crosses the line just before the hump, follow its southern edge left to the corner on the bricks, short of the west kerb. Pick the middle of the blurred turn, not the narrow lamp shadow. The fitted corner is **(3.307, −14.801)**. The nearby kerbstone joint at road level fits at (2.782, −15.241), about 0.12 m west of the BGT road edge between (3.51, −16.84) and (−6.28, 8.80). The tree trunk just south of the corner fits about 0.11 m from its BGT point (−2.52, −11.32). These are registration checks, not surveyed control points.
+
+Scan east from `x = 3` to `7` at the fitted y. At frame 3647 the first production shadow strip starts at **x = 5.008**, from the straight frontage of the 15.01 m section. The crossing moves less than 0.01 m over the four timestamps. This measures an east-west gap at one northing, not the distance to a matching roof vertex. The five-minute slider's nearest setting, **11:00 CEST**, places the edge at about `x = 4.9`.
+
+**Uncertainty.** Moving each shadow column by ±20 pixels in all 16 combinations and scanning again at each new y gives gaps of 1.45–1.96 m east. This tests sensitivity to picking the soft corner, not a confidence interval. Shared camera offsets, stitching, timing errors, street level and changes since capture can affect all four views. This frontage is simpler than a turret, but a flat section cannot reproduce every roof detail. The photos alone do not establish which detail cast the corner.
+
 ## Verification and handoff
 
-Run `npm test` for reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
+Run `npm test` for both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
 
 For a visual check, compare De Waag at 09:00 and 17:00 on 21 June. Its shadow should move from west to east-northeast. Switch to 21 December at 17:00: the whole ground should be dark and the clock should read CET.
 
-**Next fresh session:** Keep Nieuwmarkt as the pilot. Before expanding coverage, measure another date and sun direction, preferably with surveyed ground marks and a simpler roofline. Check whether the discrepancy repeats before changing the model. Keep the original observations separate from any new ones.
+**Next fresh session:** Let people select a ground spot in Nieuwmarkt and see its estimated direct-sun intervals and total for the selected Amsterdam date. Use the map's geometry and five-minute steps. Distinguish buildings from shaded ground and label the result as a clear-sky estimate.
 
 ## Publication
 
