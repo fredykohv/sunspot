@@ -19,6 +19,7 @@ for (const dialog of document.querySelectorAll('dialog')) {
 
 const date = $('date');
 const slider = $('time');
+const ranges = $('intervals');
 const defaultHour = 17;
 let day;
 let scale;
@@ -55,7 +56,7 @@ function showSpot() {
   showSpotLight();
   $('hint').hidden = !!result;
   $('clear-spot').hidden = !result;
-  $('intervals').replaceChildren();
+  ranges.replaceChildren();
   $('total').textContent = '';
   $('estimate').textContent = '';
   if (!result) return;
@@ -69,14 +70,19 @@ function showSpot() {
   const duration = [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
   $('total').textContent = `Daily sun · ${duration || '0 min'}`;
   for (const { start, end } of intervals) {
-    const range = document.createElement('span');
-    range.textContent = `${clock(day.at(start))}–${clock(day.at(end))}`;
-    $('intervals').append(range);
+    const time = day.at(start);
+    const range = document.createElement('button');
+    range.type = 'button';
+    range.value = start;
+    range.textContent = `${clock(time)}–${clock(day.at(end))}`;
+    range.setAttribute('aria-label', `Jump to start of direct sun, ${range.textContent} ${zoneLabel(time)}`);
+    ranges.append(range);
   }
+  ranges.scrollTop = 0;
   $('estimate').textContent = 'Clear sky · Buildings only · 5 min steps';
 }
 
-function selectTime() {
+function updateSun() {
   selected = day.at(slider.valueAsNumber);
   const time = clock(selected);
   const zone = zoneLabel(selected);
@@ -127,13 +133,20 @@ function selectDate(value, elapsed) {
     tick.style.left = `${hour === 24 ? 100 : scale.percent(day.elapsed(hour, 0))}%`;
     $('ticks').append(tick);
   }
-  selectTime();
+  updateSun();
   showSpot();
 }
 
-slider.oninput = () => {
-  selectTime();
+function selectTime() {
+  updateSun();
   showSpotLight();
+}
+
+slider.oninput = selectTime;
+ranges.onclick = ({ target }) => {
+  if (!(target instanceof HTMLButtonElement)) return;
+  slider.valueAsNumber = Number(target.value);
+  selectTime();
 };
 date.onchange = () => {
   if (date.reportValidity()) selectDate(date.value);
