@@ -121,7 +121,29 @@ canvas { pointer-events: none; }
 #hint span:last-child, #map:focus-visible + .legend #hint span:first-of-type { display: none; }
 #map:focus-visible + .legend #hint span:last-child { display: inline; }
 #spot-light { font-size: 16px; font-weight: 750; letter-spacing: -.3px; }
-#spot-light:not(:empty) { padding-right: 30px; margin-bottom: 4px; }
+#spot-light:not(:empty) { padding-right: 32px; margin-bottom: 4px; }
+.spot:has(#intervals:not(:empty)) #spot-light {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -8px 0;
+}
+#spot-light button {
+  width: 100%;
+  align-self: stretch;
+  margin-left: -6px;
+  padding-left: 6px;
+  justify-content: flex-start;
+  text-align: left;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--pin);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border-radius: 8px;
+  touch-action: manipulation;
+}
+#spot-light button:hover { background: #fff4f8; }
 #sun-hours:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; color: var(--muted); }
 #sun-hours strong { display: block; color: #202b32; }
 #intervals:not(:empty) {
@@ -400,6 +422,7 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   .date button { width: 28px; }
   .legend { left: 6px; padding-inline: 8px; }
   .spot { width: 206px; }
+  .spot #spot-light { font-size: 13px; }
 }
 @media (max-width: 380px) {
   .location { padding-left: 8px; margin: 0 6px 0 8px; }
@@ -415,6 +438,7 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   #intervals:not(:empty) { max-height: 56px; margin-top: 2px; }
 }
 @media (min-height: 561px) and (max-height: 670px) {
+  .spot:has(#intervals:not(:empty)) #spot-light { min-height: 36px; }
   .controls:has(#spot-band:not([hidden])) { padding-block: 8px; bottom: 24px; }
   .timeline:has(#spot-band:not([hidden])) { height: 32px; margin-top: 12px; }
   .timeline:has(#spot-band:not([hidden])) + .chart-key { margin-bottom: 4px; }
@@ -430,6 +454,7 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   #night svg { width: 14px; height: 14px; }
   .legend { top: 8px; padding-block: 6px; font-size: 12px; line-height: 1.15; gap: 4px 10px; }
   .spot { margin-top: 0; padding-top: 4px; max-width: 216px; }
+  .spot:has(#intervals:not(:empty)) #spot-light { min-height: 34px; margin-top: -4px; }
   #estimate:not(:empty) { font-size: 11px; margin-top: 2px; }
   #clear-spot { top: -9px; height: 34px; }
   .controls { bottom: 20px; padding: 8px 16px; width: min(540px, calc(100% - 24px)); }
@@ -442,12 +467,13 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   .navigation button { height: 34px; width: 38px; }
   .compass { display: none; }
 }
-@media (max-height: 400px) {
+@media (max-height: 412px) {
   .spot:has(#intervals:not(:empty)) #estimate { display: none; }
   #sun-hours:not([hidden]) { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: -.35px; }
   #sun-hours strong { display: inline; }
 }
-@media (max-height: 380px) {
+@media (max-height: 385px) {
+  .spot:has(#intervals:not(:empty)) #spot-light { min-height: 30px; }
   #intervals:not(:empty) { max-height: 44px; }
 }
 @media (max-height: 365px) {
@@ -459,6 +485,7 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
 }
 @media (max-height: 335px) {
   .legend { top: 4px; padding-block: 4px; }
+  .spot:has(#intervals:not(:empty)) #spot-light { min-height: 26px; }
   .navigation { top: 4px; }
   .controls { bottom: 18px; }
 }

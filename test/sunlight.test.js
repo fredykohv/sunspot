@@ -76,19 +76,31 @@ test('spot band edges align with elapsed slider minutes on both clock-change day
 test('the shared spot changes at the start and exclusive end of each sun interval', () => {
   const day = localDay('2026-06-21');
   const { intervals } = sunlightAt(blocks, { x: -10, y: -15 }, daylightSamples(day));
-  for (const [elapsed, text, activeIndex] of [
-    [0, 'Night · Sun at 07:55 CEST', -1],
-    [470, 'Shade until 07:55 CEST', -1],
-    [475, 'Direct sun until 08:15 CEST', 0],
-    [1020, 'Direct sun until 20:15 CEST', 1],
-    [1215, 'Shade until 20:20 CEST', -1],
-    [1220, 'Direct sun until 20:35 CEST', 2],
+  for (const [elapsed, text, activeIndex, nextChange] of [
+    [0, 'Night · Sun at 07:55 CEST', -1, 475],
+    [470, 'Shade until 07:55 CEST', -1, 475],
+    [475, 'Direct sun until 08:15 CEST', 0, 495],
+    [495, 'Shade until 08:30 CEST', -1, 510],
+    [510, 'Direct sun until 20:15 CEST', 1, 1215],
+    [1210, 'Direct sun until 20:15 CEST', 1, 1215],
+    [1215, 'Shade until 20:20 CEST', -1, 1220],
+    [1220, 'Direct sun until 20:35 CEST', 2, 1235],
     [1235, 'Shade · Sun ended at 20:35', -1],
     [1435, 'Night · Sun ended at 20:35', -1],
   ]) {
     const night = sunAt(day.at(elapsed)).altitude <= 0;
-    assert.deepEqual(spotStatus(day, intervals, elapsed, night), { text, activeIndex });
+    const status = spotStatus(day, intervals, elapsed, night);
+    assert.equal(status.text, text);
+    assert.equal(status.activeIndex, activeIndex);
+    assert.equal(status.nextChange, nextChange, `at minute ${elapsed}`);
   }
+});
+
+test('an interval ending at midnight has no jump into the next day', () => {
+  const day = localDay('2026-10-25');
+  const intervals = [{ start: 1490, end: day.minutes }];
+  assert.equal(spotStatus(day, intervals, 1485, false).nextChange, 1490);
+  assert.equal(spotStatus(day, intervals, 1490, false).nextChange, undefined);
 });
 
 test('ground beside De Waag can stay shaded all winter day', () => {
@@ -101,13 +113,13 @@ test('ground beside De Waag can stay shaded all winter day', () => {
 });
 
 test('the next sun uses the Amsterdam offset at the change, not the slider offset', () => {
-  for (const [date, expected] of [
-    ['2026-03-29', 'Night · Sun at 10:40 CEST'],
-    ['2026-10-25', 'Night · Sun at 09:50 CET'],
+  for (const [date, expected, nextChange] of [
+    ['2026-03-29', 'Night · Sun at 10:40 CEST', 580],
+    ['2026-10-25', 'Night · Sun at 09:50 CET', 650],
   ]) {
     const day = localDay(date);
     const { intervals } = sunlightAt(blocks, { x: -10, y: -15 }, daylightSamples(day));
-    assert.deepEqual(spotStatus(day, intervals, 0, true), { text: expected, activeIndex: -1 });
+    assert.deepEqual(spotStatus(day, intervals, 0, true), { text: expected, activeIndex: -1, nextChange });
   }
 });
 

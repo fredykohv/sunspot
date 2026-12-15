@@ -24,6 +24,9 @@ const date = $('date');
 const slider = $('time');
 const ranges = $('intervals');
 const band = $('spot-band');
+const changeButton = document.createElement('button');
+changeButton.type = 'button';
+changeButton.title = 'Jump to the next change in direct sun';
 const defaultHour = 17;
 let day;
 let scale;
@@ -42,8 +45,17 @@ function showSpotLight() {
   if (!spotIntervals) return;
   const elapsed = slider.valueAsNumber;
   const light = $('spot-light');
-  const { text, activeIndex } = spotStatus(day, spotIntervals, elapsed, night);
-  if (light.textContent !== text) light.textContent = text;
+  const { text, activeIndex, nextChange } = spotStatus(day, spotIntervals, elapsed, night);
+  if (nextChange === undefined) {
+    if (light.textContent !== text) light.textContent = text;
+  } else {
+    changeButton.value = nextChange;
+    if (changeButton.textContent !== text) {
+      changeButton.textContent = text;
+      changeButton.setAttribute('aria-label', `${text}. Jump to next change`);
+    }
+    if (!changeButton.isConnected) light.replaceChildren(changeButton);
+  }
   const remaining = duration(remainingSunMinutes(spotIntervals, elapsed));
   if ($('remaining').textContent !== remaining) $('remaining').textContent = remaining;
   for (let i = 0; i < ranges.children.length; i++) {
@@ -167,6 +179,12 @@ function selectTime() {
   showSpotLight();
 }
 
+function jumpToTime({ target }) {
+  if (!(target instanceof HTMLButtonElement)) return;
+  slider.valueAsNumber = Number(target.value);
+  selectTime();
+}
+
 slider.oninput = selectTime;
 $('earlier').onclick = () => {
   slider.stepDown();
@@ -176,11 +194,8 @@ $('later').onclick = () => {
   slider.stepUp();
   selectTime();
 };
-ranges.onclick = ({ target }) => {
-  if (!(target instanceof HTMLButtonElement)) return;
-  slider.valueAsNumber = Number(target.value);
-  selectTime();
-};
+ranges.onclick = jumpToTime;
+changeButton.onclick = jumpToTime;
 date.onchange = () => {
   if (date.reportValidity()) selectDate(date.value);
 };

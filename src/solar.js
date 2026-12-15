@@ -61,9 +61,13 @@ export function spotStatus(day, intervals, elapsed, night) {
   }
   const next = intervals[index];
   const lit = !night && elapsed >= next.start;
-  const change = day.at(lit ? next.end : next.start);
+  const nextChange = lit ? next.end : next.start;
+  if (nextChange === day.minutes) {
+    return { text: 'Direct sun for the rest of the day', activeIndex: index };
+  }
+  const change = day.at(nextChange);
   const label = lit ? 'Direct sun until' : night ? 'Night · Sun at' : 'Shade until';
-  return { text: `${label} ${clock(change)} ${zoneLabel(change)}`, activeIndex: lit ? index : -1 };
+  return { text: `${label} ${clock(change)} ${zoneLabel(change)}`, activeIndex: lit ? index : -1, nextChange };
 }
 
 export function daylightTimes(noon) {
