@@ -1,4 +1,5 @@
 import { mapShadowVector } from './solar.js';
+import { forEachShadowStrip, overlaps, prepareBlock, sunlightAt } from './shadows.js';
 
 // Selected BGT labels, in local metres with clockwise screen angles.
 const labels = [
@@ -50,29 +51,6 @@ function polygons(features) {
   return path;
 }
 
-function prepareBlock({ h, rings }) {
-  const xs = rings[0].map(([x]) => x);
-  const ys = rings[0].map(([, y]) => y);
-  return { h, rings, left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
-}
-
-export function forEachShadowStrip(block, dx, dy, visit) {
-  // Every shadow point outside the footprint crosses an edge in the sweep.
-  // Wind the strips alike so overlaps form a union, including inside courtyards.
-  for (const ring of block.rings) {
-    let [x, y] = ring.at(-1);
-    for (const [u, v] of ring) {
-      if ((u - x) * dy > (v - y) * dx) {
-        visit(x, y, u, v, u + dx, v + dy, x + dx, y + dy);
-      } else {
-        visit(x, y, x + dx, y + dy, u + dx, v + dy, u, v);
-      }
-      x = u;
-      y = v;
-    }
-  }
-}
-
 function drawShadow(ctx, block, dx, dy) {
   ctx.beginPath();
   forEachShadowStrip(block, dx, dy, (x1, y1, x2, y2, x3, y3, x4, y4) => {
@@ -116,8 +94,11 @@ function drawLabels(ctx, scale) {
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 
-export function createMap(data) {
+export function createMap(data, onSpotChange) {
   const map = document.getElementById('map');
+  const legend = document.querySelector('.legend');
+  const pin = document.getElementById('pin');
+  const target = document.getElementById('target');
   const scaleBar = document.getElementById('scale');
   const [ground, shadows, buildings] = [...map.querySelectorAll('canvas')].map((c) => c.getContext('2d'));
   const blocks = data.blocks.map(prepareBlock);
@@ -132,8 +113,45 @@ export function createMap(data) {
   let width, height, ratio, minScale, scale;
   let centerX, centerY;
   let vector;
+  let spot;
   let redraw = true;
   let frame;
+
+  function positionPin() {
+    pin.hidden = !spot;
+    if (!spot) return;
+    pin.style.left = `${(spot.x - centerX) * scale + width / 2}px`;
+    pin.style.top = `${(spot.y - centerY) * scale + height / 2}px`;
+  }
+
+  function selectSpot(x, y) {
+    if (redraw) {
+      cancelAnimationFrame(frame);
+      render();
+    }
+    // Use the actual painted paths (including holes and roads over water),
+    // not pixel colours, which also include labels, outlines and tree dots.
+    const point = new DOMPoint(x * ratio, y * ratio);
+    const inside = (path) => buildings.isPointInPath(path, point.x, point.y);
+    const kind = inside(roofs) ? 'Building' : inside(water) && !inside(roads) ? 'Water' : 'Ground';
+    const local = point.matrixTransform(buildings.getTransform().inverse());
+    spot = { x: local.x, y: local.y, kind };
+    positionPin();
+    onSpotChange();
+    // Keep a tap just below the legend visible when the result expands.
+    const right = legend.offsetLeft + legend.offsetWidth + 16;
+    const bottom = legend.offsetTop + legend.offsetHeight + 16;
+    if (x < right && y < bottom) {
+      if (height < 330 || right - x < bottom - y) pan(right - x, 0);
+      else pan(0, bottom - y);
+    }
+  }
+
+  function clearSpot() {
+    spot = null;
+    positionPin();
+    onSpotChange();
+  }
 
   function render() {
     frame = null;
@@ -148,6 +166,7 @@ export function createMap(data) {
 
     if (redraw) {
       redraw = false;
+      positionPin();
       const s = scale * ratio;
       for (const ctx of [ground, shadows, buildings]) {
         ctx.setTransform(s, 0, 0, s, -left * s, -top * s);
@@ -184,8 +203,7 @@ export function createMap(data) {
     for (const block of blocks) {
       const dx = vector.x * block.h;
       const dy = vector.y * block.h;
-      if (block.right + Math.max(dx, 0) < left || block.left + Math.min(dx, 0) > centerX + halfW ||
-          block.bottom + Math.max(dy, 0) < top || block.top + Math.min(dy, 0) > centerY + halfH) continue;
+      if (!overlaps(block, dx, dy, left, top, centerX + halfW, centerY + halfH)) continue;
       drawShadow(shadows, block, dx, dy);
     }
   }
@@ -224,14 +242,29 @@ export function createMap(data) {
     schedule();
   }
   const pointers = new Map();
+  let tap;
   map.onpointerdown = (event) => {
     map.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, event);
+    tap = pointers.size === 1 && event.button === 0 ? event : null;
   };
-  map.onlostpointercapture = (event) => pointers.delete(event.pointerId);
+  map.onpointerup = (event) => {
+    if (tap?.pointerId === event.pointerId && withinTap(event)) selectSpot(event.offsetX, event.offsetY);
+    tap = null;
+    pointers.delete(event.pointerId);
+  };
+  map.onpointercancel = map.onlostpointercapture = (event) => {
+    pointers.delete(event.pointerId);
+    if (tap?.pointerId === event.pointerId) tap = null;
+  };
+  function withinTap(event) {
+    return Math.hypot(event.clientX - tap.clientX, event.clientY - tap.clientY) < 6;
+  }
   map.onpointermove = (event) => {
     const prev = pointers.get(event.pointerId);
     if (!prev) return;
+    if (tap && withinTap(event)) return;
+    tap = null;
     pointers.set(event.pointerId, event);
     if (pointers.size === 1) {
       pan(event.clientX - prev.clientX, event.clientY - prev.clientY);
@@ -246,14 +279,20 @@ export function createMap(data) {
     zoom(Math.exp(-event.deltaY * 0.002), event.offsetX, event.offsetY);
   };
   const keys = {
-    ArrowLeft: () => pan(60, 0), ArrowRight: () => pan(-60, 0),
-    ArrowUp: () => pan(0, 60), ArrowDown: () => pan(0, -60),
+    ArrowLeft: (n) => pan(n, 0), ArrowRight: (n) => pan(-n, 0),
+    ArrowUp: (n) => pan(0, n), ArrowDown: (n) => pan(0, -n),
     '+': () => zoom(1.4), '-': () => zoom(1 / 1.4), Home: reset,
+    Enter: () => selectSpot(target.offsetLeft, target.offsetTop),
+    Escape: clearSpot,
   };
   map.onkeydown = (event) => {
     if (!Object.hasOwn(keys, event.key)) return;
     event.preventDefault();
-    keys[event.key]();
+    keys[event.key](event.shiftKey ? 5 : 60);
+  };
+  document.getElementById('clear-spot').onclick = () => {
+    clearSpot();
+    map.focus();
   };
   document.getElementById('zoom-in').onclick = keys['+'];
   document.getElementById('zoom-out').onclick = keys['-'];
@@ -262,6 +301,10 @@ export function createMap(data) {
   new ResizeObserver(resize).observe(map);
   document.fonts.ready.then(() => schedule());
   return {
+    spotResult(daylight) {
+      if (!spot || spot.kind !== 'Ground') return spot;
+      return { kind: spot.kind, ...sunlightAt(blocks, spot, daylight) };
+    },
     setSun(sun) {
       vector = mapShadowVector(sun);
       schedule(false);

@@ -17,6 +17,7 @@ Open the loopback URL printed by Vite (normally <http://127.0.0.1:5173/>). `npm 
 
 - Drag the sun or moon across the chart in five-minute steps. Click the date to open the calendar, or use the previous/next day buttons. The default is **21 June 2026 at 17:00 CEST**, deliberately a daylight example.
 - Drag to pan. Use the wheel, pinch or +/− buttons to zoom. The crosshair resets the view. With the map focused, use the arrow keys, +/− and Home. With the time slider focused, use arrow keys.
+- Click or tap a spot for its direct-sun intervals and daily total. With the map focused, use the arrows to move the map under the dashed target, Shift + arrows for small moves and Enter to select. Use the × in the result or Escape on the map to clear. Changing the date recalculates the estimate. Moving the time slider changes the map, not the daily total.
 - Yellow ground is sunlit, slate is shadow and off-white is a building, **not** a prediction of rooftop light. When the sun's center is at or below the horizon, no ground is marked sunlit.
 
 ## How it works
@@ -90,13 +91,19 @@ Scan east from `x = 3` to `7` at the fitted y. At frame 3647 the first productio
 
 **Uncertainty.** Moving each shadow column by ±20 pixels in all 16 combinations and scanning again at each new y gives gaps of 1.45–1.96 m east. This tests sensitivity to picking the soft corner, not a confidence interval. Shared camera offsets, stitching, timing errors, street level and changes since capture can affect all four views. This frontage is simpler than a turret, but a flat section cannot reproduce every roof detail. The photos alone do not establish which detail cast the corner.
 
+## Milestone 04: Sunlight by spot
+
+On **21 June 2026**, the spot at local `(−10, −15)` in Nieuwmarkt gets an estimated **12 h 20 min** of direct sun: **07:55–08:15, 08:30–20:15 and 20:20–20:35 CEST**. On 21 December the same spot gets **2 h 40 min**. At `(−36, −46)` beside De Waag, the model finds no direct sun that December day. A building or open water gets a label instead of a ground estimate.
+
+The pin stays at the same map coordinates when you pan or zoom. The app checks the painted footprint paths, then tests ground against the same swept roof edges used to draw shadows. Each sunlit sample counts from its time up to, but not including, the next five-minute step. The estimate uses elapsed minutes on the selected Amsterdam day, including on clock-change dates. A short sun or shade interval can fall between samples. The calculation assumes clear skies and only buildings cast shadows. The data, coverage and heights are unchanged.
+
 ## Verification and handoff
 
-Run `npm test` for both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
+Run `npm test` for spot intervals and totals, both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
 
 For a visual check, compare De Waag at 09:00 and 17:00 on 21 June. Its shadow should move from west to east-northeast. Switch to 21 December at 17:00: the whole ground should be dark and the clock should read CET.
 
-**Next fresh session:** Let people select a ground spot in Nieuwmarkt and see its estimated direct-sun intervals and total for the selected Amsterdam date. Use the map's geometry and five-minute steps. Distinguish buildings from shaded ground and label the result as a clear-sky estimate.
+**Next fresh session:** Add a share link that opens the same spot, Amsterdam date and time, and map view so another person can check the estimate.
 
 ## Publication
 

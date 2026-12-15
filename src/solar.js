@@ -44,3 +44,13 @@ export function shadowVector({ altitude, azimuth }) {
 export function mapShadowVector(sun) {
   return shadowVector({ ...sun, azimuth: sun.azimuth + gridConvergence });
 }
+
+export function daylightSamples(day) {
+  const samples = [];
+  for (let elapsed = 0; elapsed < day.minutes; elapsed += step) {
+    const sun = sunAt(day.at(elapsed));
+    const vector = mapShadowVector(sun);
+    if (vector) samples.push({ elapsed, altitude: sun.altitude, vector });
+  }
+  return samples;
+}

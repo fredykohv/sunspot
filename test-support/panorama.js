@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Temporal } from '@js-temporal/polyfill';
 import map from '../public/nieuwmarkt.json' with { type: 'json' };
-import { forEachShadowStrip } from '../src/map.js';
+import { forEachShadowStrip } from '../src/shadows.js';
 import { gridConvergence, mapShadowVector, sunAt } from '../src/solar.js';
 
 // Least-squares intersection of horizontal sightlines. Each unit normal (a,b)

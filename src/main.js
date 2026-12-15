@@ -2,7 +2,7 @@ import {
   CalendarDays, ChevronLeft, ChevronRight, Info, LocateFixed, MapPin, Minus, Moon,
   Plus, Sun, Sunrise, Sunset, X, createIcons,
 } from 'lucide';
-import { daylightTimes, localDay, step, sunAt } from './solar.js';
+import { daylightSamples, daylightTimes, localDay, step, sunAt } from './solar.js';
 import { createMap } from './map.js';
 
 createIcons({ icons: {
@@ -17,12 +17,42 @@ $('close').onclick = () => info.close();
 const date = $('date');
 const slider = $('time');
 let day;
+let daylight;
 let selected;
 let map;
 
+function clock(time) {
+  return time.toPlainTime().toString({ smallestUnit: 'minute' });
+}
+
+function showSpot() {
+  const result = map?.spotResult(daylight);
+  $('hint').hidden = !!result;
+  $('clear-spot').hidden = !result;
+  $('intervals').replaceChildren();
+  $('total').textContent = '';
+  $('estimate').textContent = '';
+  if (!result) return;
+  if (result.kind !== 'Ground') {
+    $('total').textContent = result.kind;
+    $('estimate').textContent = 'Select ground for sun hours.';
+    return;
+  }
+  const { minutes, intervals } = result;
+  const hours = Math.floor(minutes / 60);
+  const duration = [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
+  $('total').textContent = minutes ? `Direct sun · ${duration}` : 'No direct sun · 0 min';
+  for (const { start, end } of intervals) {
+    const range = document.createElement('span');
+    range.textContent = `${clock(day.at(start))}–${clock(day.at(end))}`;
+    $('intervals').append(range);
+  }
+  $('estimate').textContent = 'Clear-sky estimate in 5 min steps. Only buildings cast shadows.';
+}
+
 function selectTime() {
   selected = day.at(slider.valueAsNumber);
-  const time = selected.toPlainTime().toString({ smallestUnit: 'minute' });
+  const time = clock(selected);
   const zone = selected.offset === '+02:00' ? 'CEST' : 'CET';
   const sun = sunAt(selected);
   const night = sun.altitude <= 0;
@@ -56,11 +86,8 @@ function selectDate(value) {
   slider.max = day.minutes - step;
   slider.value = day.elapsed(selected?.hour ?? 17, selected?.minute ?? 0);
 
-  const points = [];
-  for (let elapsed = 0; elapsed < day.minutes; elapsed += step) {
-    const { altitude } = sunAt(day.at(elapsed));
-    if (altitude > 0) points.push([1000 * elapsed / slider.max, 100 - altitudeY(altitude)]);
-  }
+  daylight = daylightSamples(day);
+  const points = daylight.map(({ elapsed, altitude }) => [1000 * elapsed / slider.max, 100 - altitudeY(altitude)]);
   const path = `M${points[0][0]},100 L${points.join(' ')} L${points.at(-1)[0]},100`;
   $('curve').setAttribute('d', path);
   $('area').setAttribute('d', path + 'Z');
@@ -74,6 +101,7 @@ function selectDate(value) {
     $('ticks').append(tick);
   }
   selectTime();
+  showSpot();
 }
 
 slider.oninput = selectTime;
@@ -94,7 +122,7 @@ try {
   const data = await response.json();
   $('extent').textContent = `${data.width} × ${data.height} m`;
   $('omitted').textContent = `${data.omitted} roof sections without usable heights were excluded.`;
-  map = createMap(data);
+  map = createMap(data, showSpot);
   map.setSun(sunAt(selected));
   $('status').hidden = true;
 } catch (error) {
