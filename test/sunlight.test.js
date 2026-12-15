@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../public/nieuwmarkt.json' with { type: 'json' };
-import { daylightSamples, localDay } from '../src/solar.js';
+import { daylightSamples, localDay, spotStatus, sunAt } from '../src/solar.js';
 import { prepareBlock, sunlightAt } from '../src/shadows.js';
 
 const blocks = data.blocks.map(prepareBlock);
@@ -23,9 +23,37 @@ test('Nieuwmarkt: count each lit step once and keep a five-minute shadow gap', (
   });
 });
 
+test('the shared spot changes at the start and exclusive end of each sun interval', () => {
+  const day = localDay('2026-06-21');
+  const { intervals } = sunlightAt(blocks, { x: -10, y: -15 }, daylightSamples(day));
+  const status = (elapsed) => spotStatus(day, intervals, elapsed, sunAt(day.at(elapsed)).altitude <= 0);
+  assert.equal(status(0), 'Night · Sun at 07:55 CEST');
+  assert.equal(status(470), 'Shade until 07:55 CEST');
+  assert.equal(status(475), 'Direct sun until 08:15 CEST');
+  assert.equal(status(1020), 'Direct sun until 20:15 CEST');
+  assert.equal(status(1215), 'Shade until 20:20 CEST');
+  assert.equal(status(1220), 'Direct sun until 20:35 CEST');
+  assert.equal(status(1235), 'Shade · Sun ended at 20:35');
+  assert.equal(status(1435), 'Night · Sun ended at 20:35');
+});
+
 test('ground beside De Waag can stay shaded all winter day', () => {
-  const daylight = daylightSamples(localDay('2026-12-21'));
-  assert.deepEqual(sunlightAt(blocks, { x: -36, y: -46 }, daylight), { minutes: 0, intervals: [] });
+  const day = localDay('2026-12-21');
+  const result = sunlightAt(blocks, { x: -36, y: -46 }, daylightSamples(day));
+  assert.deepEqual(result, { minutes: 0, intervals: [] });
+  assert.equal(spotStatus(day, result.intervals, 720, false), 'In shade all day');
+  assert.equal(spotStatus(day, result.intervals, 0, true), 'Night · No sun all day');
+});
+
+test('the next sun uses the Amsterdam offset at the change, not the slider offset', () => {
+  for (const [date, expected] of [
+    ['2026-03-29', 'Night · Sun at 10:40 CEST'],
+    ['2026-10-25', 'Night · Sun at 09:50 CET'],
+  ]) {
+    const day = localDay(date);
+    const { intervals } = sunlightAt(blocks, { x: -10, y: -15 }, daylightSamples(day));
+    assert.equal(spotStatus(day, intervals, 0, true), expected);
+  }
 });
 
 test('unobstructed daylight follows Amsterdam clock changes and excludes night', () => {

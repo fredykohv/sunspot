@@ -28,6 +28,26 @@ export function sunAt(time) {
   return getPosition(new Date(time.epochMilliseconds), latitude, longitude);
 }
 
+export function clock(time) {
+  return time.toPlainTime().toString({ smallestUnit: 'minute' });
+}
+
+export function zoneLabel(time) {
+  return time.offset === '+02:00' ? 'CEST' : 'CET';
+}
+
+export function spotStatus(day, intervals, elapsed, night) {
+  if (!intervals.length) return night ? 'Night · No sun all day' : 'In shade all day';
+  const next = intervals.find(({ end }) => elapsed < end);
+  if (!next) {
+    return `${night ? 'Night' : 'Shade'} · Sun ended at ${clock(day.at(intervals.at(-1).end))}`;
+  }
+  const lit = elapsed >= next.start;
+  const change = day.at(lit ? next.end : next.start);
+  const label = lit ? 'Direct sun until' : night ? 'Night · Sun at' : 'Shade until';
+  return `${label} ${clock(change)} ${zoneLabel(change)}`;
+}
+
 export function daylightTimes(noon) {
   const { sunrise, sunset } = getTimes(new Date(noon.epochMilliseconds), latitude, longitude);
   const clock = new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit' });

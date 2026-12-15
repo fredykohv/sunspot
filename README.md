@@ -17,7 +17,7 @@ Open the loopback URL printed by Vite (normally <http://127.0.0.1:5173/>). `npm 
 
 - Drag the sun or moon across the chart in five-minute steps. Click the date to open the calendar, or use the previous/next day buttons. The default is **21 June 2026 at 17:00 CEST**, deliberately a daylight example.
 - Drag to pan. Use the wheel, pinch or +/− buttons to zoom. The crosshair resets the view. With the map focused, use the arrow keys, +/− and Home. With the time slider focused, use arrow keys.
-- Click or tap a spot for its direct-sun intervals and daily total. With the map focused, use the arrows to move the map under the dashed target, Shift + arrows for small moves and Enter to select. Use the × in the result or Escape on the map to clear. Changing the date recalculates the estimate. Moving the time slider changes the map, not the daily total.
+- Click or tap a spot to see whether it gets direct sun at the selected time, the next change and the day's sun hours. With the map focused, use the arrows to move the map under the dashed target, Shift + arrows for small moves and Enter to select. Use the × in the result or Escape on the map to clear. Changing the date recalculates the estimate. Moving the time slider updates the map and the spot's status, not the daily total.
 - Choose **Copy link** (the chain icon on smaller screens) to share the current view with or without a pin. If the browser blocks copying, use your device’s Copy command on the selected link. Copy a new link after changing the view.
 - Yellow ground is sunlit, slate is shadow and off-white is a building, **not** a prediction of rooftop light. When the sun's center is at or below the horizon, no ground is marked sunlit.
 
@@ -104,13 +104,19 @@ The pin stays at the same map coordinates when you pan or zoom. The app checks t
 
 The browser does not send the fragment to Pages. Anyone with the link can read the coordinates. SunSpot recalculates the result with the current map and model, so a link is not a saved forecast or a fixed image. Different screen shapes show different extents. The map adjusts the center to stay within bounds and bring a hidden pin into view where possible. Near the edges, controls can still cover it. An invalid link shows a notice and opens the default view without a pin.
 
+## Milestone 06: Next sunlight change
+
+At **17:00 CEST** in the [shared Nieuwmarkt view](https://fredykohv.github.io/sunspot/#v1/2026-06-21/1020/-10/-15/3/-10/-15), the pin gets direct sun until **20:15**. At **20:15** it is in shade until **20:20**, then in sun until **20:35**. Each interval includes its start but not its end. The slider looks up the pin's daily intervals without repeating the building checks. The next change uses Amsterdam time and the UTC offset at that change, even if the clocks change between the selected time and the first sun.
+
+Before dawn the readout shows night and the first direct sun, not sunrise. After the last interval it shows when direct sun ended. A spot with no direct sun for the day has no change time. The estimate stops at the selected date and can miss changes between five-minute samples.
+
 ## Verification and handoff
 
-Run `npm test` for share-link round trips and invalid inputs, spot intervals and totals, both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
+Run `npm test` for share-link round trips and invalid inputs, spot intervals, boundary times and totals, both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
 
 For a visual check, compare De Waag at 09:00 and 17:00 on 21 June. Its shadow should move from west to east-northeast. Switch to 21 December at 17:00: the whole ground should be dark and the clock should read CET.
 
-**Next fresh session:** Show whether the selected ground spot is in sun or shade at the slider time and when that changes next. Reuse its daily intervals as the slider moves.
+**Next fresh session:** Add a separate band of the selected spot's direct-sun intervals to the time chart. Keep it distinct from daylight and align it with the slider on both clock-change dates.
 
 ## Publication
 

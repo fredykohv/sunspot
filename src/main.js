@@ -2,7 +2,7 @@ import {
   CalendarDays, ChevronLeft, ChevronRight, Info, Link, LocateFixed, MapPin, Minus, Moon,
   Plus, Sun, Sunrise, Sunset, X, createIcons,
 } from 'lucide';
-import { daylightSamples, daylightTimes, localDay, step, sunAt } from './solar.js';
+import { clock, daylightSamples, daylightTimes, localDay, spotStatus, step, sunAt, zoneLabel } from './solar.js';
 import { createMap } from './map.js';
 import { readShareHash, shareHash } from './share.js';
 
@@ -22,14 +22,20 @@ const defaultHour = 17;
 let day;
 let daylight;
 let selected;
+let night;
+let spotIntervals;
 let map;
 
-function clock(time) {
-  return time.toPlainTime().toString({ smallestUnit: 'minute' });
+function showSpotLight() {
+  const light = $('spot-light');
+  const text = spotIntervals ? spotStatus(day, spotIntervals, slider.valueAsNumber, night) : '';
+  if (light.textContent !== text) light.textContent = text;
 }
 
 function showSpot() {
   const result = map?.spotResult(daylight);
+  spotIntervals = result?.intervals;
+  showSpotLight();
   $('hint').hidden = !!result;
   $('clear-spot').hidden = !result;
   $('intervals').replaceChildren();
@@ -44,21 +50,21 @@ function showSpot() {
   const { minutes, intervals } = result;
   const hours = Math.floor(minutes / 60);
   const duration = [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
-  $('total').textContent = minutes ? `Direct sun · ${duration}` : 'No direct sun · 0 min';
+  $('total').textContent = `Daily sun · ${duration || '0 min'}`;
   for (const { start, end } of intervals) {
     const range = document.createElement('span');
     range.textContent = `${clock(day.at(start))}–${clock(day.at(end))}`;
     $('intervals').append(range);
   }
-  $('estimate').textContent = 'Clear-sky estimate in 5 min steps. Only buildings cast shadows.';
+  $('estimate').textContent = 'Clear sky · Buildings only · 5 min steps';
 }
 
 function selectTime() {
   selected = day.at(slider.valueAsNumber);
   const time = clock(selected);
-  const zone = selected.offset === '+02:00' ? 'CEST' : 'CET';
+  const zone = zoneLabel(selected);
   const sun = sunAt(selected);
-  const night = sun.altitude <= 0;
+  night = sun.altitude <= 0;
   document.body.classList.toggle('dark', night);
   $('clock').value = time;
   $('zone').textContent = zone;
@@ -107,7 +113,10 @@ function selectDate(value, elapsed) {
   showSpot();
 }
 
-slider.oninput = selectTime;
+slider.oninput = () => {
+  selectTime();
+  showSpotLight();
+};
 date.onchange = () => {
   if (date.reportValidity()) selectDate(date.value);
 };

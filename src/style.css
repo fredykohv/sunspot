@@ -119,7 +119,8 @@ canvas { pointer-events: none; }
 #hint svg { color: #a41a52; }
 #hint span:last-child, #map:focus-visible + .legend #hint span:first-of-type { display: none; }
 #map:focus-visible + .legend #hint span:last-child { display: inline; }
-#total { font-size: 16px; letter-spacing: -.3px; }
+#spot-light, #spot-light:empty + div #total { font-size: 16px; font-weight: 750; letter-spacing: -.3px; }
+#spot-light:not(:empty) { padding-right: 30px; margin-bottom: 4px; }
 #intervals:not(:empty) {
   display: flex;
   flex-wrap: wrap;
@@ -280,7 +281,6 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   .location svg { display: none; }
   .legend { padding: 12px; gap: 5px 11px; font-size: 12px; }
   .spot { width: 216px; padding-top: 8px; }
-  #total { font-size: 15px; }
   #estimate:not(:empty) { font-size: 11px; }
   #clear-spot { top: 0; right: -8px; }
   .legend b { width: 12px; height: 12px; }
@@ -307,12 +307,14 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   .date button { width: 28px; }
   .readings { font-size: 10px; }
 }
+@media (max-width: 620px), (max-height: 560px) {
+  #spot-light, #spot-light:empty + div #total { font-size: 14px; }
+}
 @media (max-height: 560px) {
   header { height: 48px; }
   #target { top: calc(50% - 68px); }
   .legend { top: 8px; padding: 6px 12px; font-size: 12px; line-height: 1.15; gap: 4px 10px; }
   .spot { margin-top: 0; padding-top: 4px; width: 216px; }
-  #total { font-size: 14px; }
   #intervals:not(:empty) { max-height: 2.5em; margin-top: 2px; row-gap: 2px; }
   #estimate:not(:empty) { font-size: 11px; margin-top: 2px; }
   #clear-spot { top: -4px; height: 34px; }
@@ -324,4 +326,8 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   .navigation { gap: 6px; top: 10px; }
   .navigation button { height: 34px; width: 38px; }
   .compass { display: none; }
+}
+@media (max-height: 350px) {
+  .timeline { height: 22px; margin-bottom: 24px; }
+  #ticks span { top: calc(100% + 9px); }
 }
