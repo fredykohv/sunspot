@@ -55,6 +55,13 @@ export function remainingSunMinutes(intervals, elapsed) {
   return minutes;
 }
 
+export function firstSunnyHalfHour(intervals, elapsed) {
+  for (const { start, end } of intervals) {
+    const candidate = Math.max(start, elapsed);
+    if (end - candidate >= 30) return candidate;
+  }
+}
+
 export function spotStatus(day, intervals, elapsed, night) {
   if (!intervals.length) {
     return { text: night ? 'Night · No sun all day' : 'In shade all day', activeIndex: -1 };

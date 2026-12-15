@@ -3,8 +3,8 @@ import {
   Plus, Sun, Sunrise, Sunset, X, createIcons,
 } from 'lucide';
 import {
-  amsterdamNow, clock, daylightSamples, daylightTimes, duration, localDay, remainingSunMinutes, spotStatus,
-  step, sunAt, zoneLabel,
+  amsterdamNow, clock, daylightSamples, daylightTimes, duration, firstSunnyHalfHour, localDay,
+  remainingSunMinutes, spotStatus, step, sunAt, zoneLabel,
 } from './solar.js';
 import { createMap } from './map.js';
 import { readShareHash, shareHash } from './share.js';
@@ -24,15 +24,8 @@ const date = $('date');
 const slider = $('time');
 const ranges = $('intervals');
 const band = $('spot-band');
-const changeButton = document.createElement('button');
-const changeTime = document.createElement('span');
-const changeDuration = document.createElement('small');
-changeButton.type = 'button';
-changeButton.append(changeTime, changeDuration);
-// Keep focus on the last jump until the user leaves it, then show plain text.
-changeButton.onblur = () => {
-  if (!changeButton.value) changeButton.replaceWith(changeTime.textContent);
-};
+const showChange = timeJump($('spot-light'), 'Jump to the next change in direct sun');
+const showHalfHour = timeJump($('half-hour'), 'Jump to 30 minutes of uninterrupted sun');
 const defaultHour = 17;
 let day;
 let scale;
@@ -42,21 +35,46 @@ let night;
 let spotIntervals;
 let map;
 
+function timeJump(container, action) {
+  const button = document.createElement('button');
+  const label = document.createElement('span');
+  const detail = document.createElement('small');
+  button.type = 'button';
+  button.className = 'time-jump';
+  button.append(label, detail);
+  button.onclick = jumpToTime;
+  // Keep focus on the last jump until the user leaves it, then show plain text.
+  button.onblur = () => {
+    if (!button.value) button.replaceWith(label.textContent);
+  };
+  return (text, target, until = '') => {
+    if (target === undefined && document.activeElement !== button) {
+      if (container.textContent !== text) container.textContent = text;
+      return;
+    }
+    button.value = target ?? '';
+    button.ariaDisabled = target === undefined ? 'true' : null;
+    button.title = target === undefined ? '' : action;
+    if (label.textContent !== text) label.textContent = text;
+    if (detail.textContent !== until) detail.textContent = until;
+    button.ariaLabel = [text, until, button.title].filter(Boolean).join('. ');
+    if (!button.isConnected) container.replaceChildren(button);
+  };
+}
+
 function showSpotLight() {
   if (!spotIntervals) return;
   const elapsed = slider.valueAsNumber;
-  const light = $('spot-light');
   const { text, until, activeIndex, nextChange } = spotStatus(day, spotIntervals, elapsed, night);
-  if (nextChange === undefined && document.activeElement !== changeButton) {
-    if (light.textContent !== text) light.textContent = text;
+  showChange(text, nextChange, until);
+  const start = firstSunnyHalfHour(spotIntervals, elapsed);
+  if (start === undefined) {
+    showHalfHour('No 30 min stretch of sun left');
+  } else if (start === elapsed) {
+    showHalfHour('30 min of sun from selected time');
   } else {
-    changeButton.value = nextChange ?? '';
-    changeButton.ariaDisabled = until ? null : 'true';
-    changeButton.title = until ? 'Jump to the next change in direct sun' : '';
-    if (changeTime.textContent !== text) changeTime.textContent = text;
-    changeDuration.textContent = until ?? '';
-    changeButton.ariaLabel = until ? `${text}. ${until}. Jump to next change` : text;
-    if (!changeButton.isConnected) light.replaceChildren(changeButton);
+    const time = day.at(start);
+    showHalfHour(`30 min of sun: Go to ${clock(time)} ${zoneLabel(time)}`, start);
   }
   const remaining = duration(remainingSunMinutes(spotIntervals, elapsed));
   if ($('remaining').textContent !== remaining) $('remaining').textContent = remaining;
@@ -99,6 +117,7 @@ function showSpotDetails(result) {
   $('sun-hours').hidden = !spotIntervals;
   if (!spotIntervals) {
     $('spot-light').textContent = result?.kind ?? '';
+    $('half-hour').textContent = '';
     $('remaining').textContent = '';
     $('total').textContent = '';
     $('estimate').textContent = result ? 'Select ground for sun hours.' : '';
@@ -199,7 +218,6 @@ $('later').onclick = () => {
   selectTime();
 };
 ranges.onclick = jumpToTime;
-changeButton.onclick = jumpToTime;
 date.onchange = () => {
   if (date.reportValidity()) selectDate(date.value);
 };
