@@ -148,12 +148,15 @@ export function createMap(data, onSpotChange) {
     spot = spotAt(clamp(local.x, -data.width / 2, data.width / 2), clamp(local.y, -data.height / 2, data.height / 2));
     positionPin();
     onSpotChange();
-    // Keep a tap just below the legend visible when the result expands.
+    // Keep the pin clear of the expanded result and time chart.
     const right = legend.offsetLeft + legend.offsetWidth + 16;
     const bottom = legend.offsetTop + legend.offsetHeight + 16;
+    const chartTop = controls.offsetTop - 16;
     if (x < right && y < bottom) {
       if (height < 330 || right - x < bottom - y) pan(right - x, 0);
       else pan(0, bottom - y);
+    } else if (Math.abs(x - width / 2) < controls.offsetWidth / 2 + 16 && y > chartTop) {
+      pan(0, chartTop - y);
     }
   }
 
@@ -179,8 +182,9 @@ export function createMap(data, onSpotChange) {
     const underNavigation = x > navigation.offsetLeft - 12 && y < navigation.offsetTop + navigation.offsetHeight + 12;
     const underControls = Math.abs(x - width / 2) < controls.offsetWidth / 2 + 12 && y > bottom - 12;
     if (x < 12 || x > width - 12 || y < 12 || y > height - 12 || underLegend || underNavigation || underControls) {
+      const pinY = Math.min((top + bottom) / 2, bottom - 16);
       centerX = spot.x;
-      centerY = spot.y + (height - top - bottom) / (2 * scale);
+      centerY = spot.y + (height / 2 - pinY) / scale;
       constrainCenter();
     }
   }

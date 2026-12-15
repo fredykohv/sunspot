@@ -15,6 +15,7 @@ body {
   flex-direction: column;
   --edge: 24px;
   --muted: #626d75;
+  --pin: #a41a52;
 }
 button, input { font: inherit; color: inherit; cursor: pointer; margin: 0; }
 button {
@@ -74,7 +75,7 @@ canvas { pointer-events: none; }
 #pin {
   width: 18px;
   height: 18px;
-  border: 4px solid #a41a52;
+  border: 4px solid var(--pin);
   box-shadow: inset 0 0 0 1px white, 0 0 0 2px white, 0 1px 6px 2px #18263277;
 }
 #target {
@@ -116,7 +117,7 @@ canvas { pointer-events: none; }
   font-variant-numeric: tabular-nums;
 }
 #hint:not([hidden]) { display: flex; align-items: center; gap: 6px; }
-#hint svg { color: #a41a52; }
+#hint svg { color: var(--pin); }
 #hint span:last-child, #map:focus-visible + .legend #hint span:first-of-type { display: none; }
 #map:focus-visible + .legend #hint span:last-child { display: inline; }
 #spot-light, #spot-light:empty + div #total { font-size: 16px; font-weight: 750; letter-spacing: -.3px; }
@@ -191,7 +192,7 @@ canvas { pointer-events: none; }
 #date { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
 #date::-webkit-calendar-picker-indicator { width: 100%; height: 100%; position: absolute; inset: 0; cursor: pointer; }
 .timeline { margin: 14px 12px 35px; position: relative; height: 60px; }
-.timeline > svg, #time { position: absolute; inset: 0; width: 100%; height: 100%; }
+#daylight, #time { position: absolute; inset: 0; width: 100%; height: 100%; }
 #track {
   position: absolute;
   bottom: -2px;
@@ -200,6 +201,38 @@ canvas { pointer-events: none; }
   border-radius: 4px;
   background: linear-gradient(to right, #c6cfd8 var(--rise), #f5b52b var(--rise) var(--set), #c6cfd8 var(--set));
 }
+#spot-band {
+  position: absolute;
+  top: calc(100% + 18px);
+  left: 0;
+  width: 100%;
+  height: 7px;
+  background: #e6eaf0;
+  fill: var(--pin);
+  border-radius: 4px;
+  pointer-events: none;
+}
+.timeline:has(#spot-band:not([hidden])) { margin-bottom: 49px; }
+#spot-band:not([hidden]) ~ #ticks span { top: calc(100% + 29px); }
+#spot-band:not([hidden]) ~ #time { height: calc(100% + 40px); }
+.chart-key { display: none; }
+.timeline:has(#spot-band:not([hidden])) + .chart-key {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  font-size: 12px;
+  font-weight: 650;
+  margin-bottom: 9px;
+}
+.chart-key span { display: flex; align-items: center; gap: 6px; }
+.chart-key span::before {
+  content: "";
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: #f5b52b;
+}
+.chart-key span:last-child::before { background: var(--pin); height: 7px; }
 #marker {
   position: absolute;
   bottom: 0;
@@ -268,6 +301,9 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
 @media (max-width: 920px) {
   #scale { bottom: 266px; }
 }
+@media (max-width: 920px) and (min-height: 611px) {
+  main:has(#spot-band:not([hidden])) #scale { bottom: 306px; }
+}
 @media (max-width: 745px) {
   header button span { display: none; }
   header button { padding: 10px; }
@@ -298,6 +334,7 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   .readings span { gap: 4px; }
   .readings svg { width: 15px; }
   #scale { bottom: 232px; }
+  main:has(#spot-band:not([hidden])) #scale { bottom: 274px; }
   .credit { font-size: 9px; }
 }
 @media (max-width: 380px) {
@@ -310,6 +347,10 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
 @media (max-width: 620px), (max-height: 560px) {
   #spot-light, #spot-light:empty + div #total { font-size: 14px; }
 }
+@media (min-width: 621px) and (min-height: 561px) and (max-height: 610px) {
+  .controls:has(#spot-band:not([hidden])) { padding-block: 10px 8px; bottom: 24px; }
+  .timeline:has(#spot-band:not([hidden])) { height: 44px; margin-top: 8px; }
+}
 @media (max-height: 560px) {
   header { height: 48px; }
   #target { top: calc(50% - 68px); }
@@ -321,6 +362,7 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   .controls { bottom: 20px; padding: 8px 20px; width: min(460px, calc(100% - 24px)); }
   .readings, #scale { display: none; }
   .timeline { height: 32px; margin-top: 8px; margin-bottom: 32px; }
+  .timeline:has(#spot-band:not([hidden])) + .chart-key { margin-bottom: 0; font-size: 11px; }
   #clock { font-size: 28px; }
   .date button { height: 32px; }
   .navigation { gap: 6px; top: 10px; }
@@ -328,6 +370,9 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   .compass { display: none; }
 }
 @media (max-height: 350px) {
+  #intervals:not(:empty) { max-height: 1.15em; column-gap: 6px; font-size: 11px; }
+  .controls { padding-block: 5px; }
   .timeline { height: 22px; margin-bottom: 24px; }
+  .timeline:has(#spot-band:not([hidden])) { margin-bottom: 43px; }
   #ticks span { top: calc(100% + 9px); }
 }

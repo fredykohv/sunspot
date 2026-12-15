@@ -69,7 +69,7 @@
           </div>
         </div>
         <div class="timeline">
-          <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+          <svg id="daylight" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
                 <stop stop-color="#ffca44" stop-opacity=".48"/>
@@ -80,9 +80,13 @@
             <path id="curve" fill="none" stroke="#f4ad15" stroke-width="2" vector-effect="non-scaling-stroke"/>
           </svg>
           <div id="track"></div>
+          <svg id="spot-band" hidden aria-hidden="true"></svg>
           <div id="marker"><span><i data-lucide="sun"></i><i data-lucide="moon"></i></span></div>
           <div id="ticks"></div>
           <input id="time" type="range" aria-label="Local time in Amsterdam">
+        </div>
+        <div class="chart-key" aria-hidden="true">
+          <span>Daylight</span><span>Direct sun at pin</span>
         </div>
         <div class="readings">
           <span><i data-lucide="sunrise"></i>Sunrise <strong id="rise"></strong></span>
@@ -108,6 +112,7 @@
       <h2 id="title">About this map</h2>
       <p>SunSpot estimates where sunlight reaches the ground in clear skies. Drag the sun to change Amsterdam time. Pan and zoom to explore, or use the arrow and +/− keys on the map.</p>
       <h3>Sun hours at a spot</h3>
+      <p>The gold curve shows daylight. The lower band shows direct sun at the pin in pink. Gaps mean shade or night. The list of times gives the same intervals.</p>
       <p>Tap or click the ground to see sun or shade at the selected time and the next change that day. With the map focused, use the arrows to aim, Shift + arrows for small moves, Enter to select and Escape to clear. Each sunlit sample counts for the next five minutes. Short spells of sun or shade can be missed. Times are local to Amsterdam on the selected date.</p>
       <p>Use Copy link to share your map view, date, time and any selected spot. Copy a new link after making changes.</p>
       <h3>Estimated building heights</h3>

@@ -5,6 +5,7 @@ import {
 import { clock, daylightSamples, daylightTimes, localDay, spotStatus, step, sunAt, zoneLabel } from './solar.js';
 import { createMap } from './map.js';
 import { readShareHash, shareHash } from './share.js';
+import { timeScale } from './timeline.js';
 
 createIcons({ icons: {
   CalendarDays, ChevronLeft, ChevronRight, Info, Link, LocateFixed, MapPin, Minus,
@@ -20,6 +21,7 @@ const date = $('date');
 const slider = $('time');
 const defaultHour = 17;
 let day;
+let scale;
 let daylight;
 let selected;
 let night;
@@ -32,9 +34,24 @@ function showSpotLight() {
   if (light.textContent !== text) light.textContent = text;
 }
 
+function showSpotBand() {
+  const segments = scale.spotSegments(spotIntervals);
+  const band = $('spot-band');
+  band.toggleAttribute('hidden', !segments);
+  band.replaceChildren();
+  for (const { left, width } of segments ?? []) {
+    const bar = document.createElementNS(band.namespaceURI, 'rect');
+    bar.setAttribute('x', `${left}%`);
+    bar.setAttribute('width', `${width}%`);
+    bar.setAttribute('height', '100%');
+    band.append(bar);
+  }
+}
+
 function showSpot() {
   const result = map?.spotResult(daylight);
   spotIntervals = result?.intervals;
+  showSpotBand();
   showSpotLight();
   $('hint').hidden = !!result;
   $('clear-spot').hidden = !result;
@@ -70,7 +87,7 @@ function selectTime() {
   $('zone').textContent = zone;
   $('elevation').textContent = night ? 'No direct sun' : `Sun height ${Math.round(sun.altitude)}°`;
   slider.setAttribute('aria-valuetext', `${time} ${zone}`);
-  $('marker').style.left = `${100 * slider.valueAsNumber / slider.max}%`;
+  $('marker').style.left = `${scale.percent(slider.valueAsNumber)}%`;
   $('marker').style.height = `${altitudeY(sun.altitude)}%`;
   map?.setSun(sun);
 }
@@ -81,6 +98,7 @@ function altitudeY(altitude) {
 
 function selectDate(value, elapsed) {
   day = localDay(value);
+  scale = timeScale(day);
   const noon = day.at(day.elapsed(12, 0));
   date.value = value;
   $('date-text').textContent = noon.toPlainDate().toLocaleString('en-GB', {
@@ -92,21 +110,21 @@ function selectDate(value, elapsed) {
   $('rise').textContent = sunrise;
   $('set').textContent = sunset;
   slider.step = step;
-  slider.max = day.minutes - step;
+  slider.max = scale.max;
   slider.value = elapsed ?? day.elapsed(selected?.hour ?? defaultHour, selected?.minute ?? 0);
 
   daylight = daylightSamples(day);
-  const points = daylight.map(({ elapsed, altitude }) => [1000 * elapsed / slider.max, 100 - altitudeY(altitude)]);
+  const points = daylight.map(({ elapsed, altitude }) => [scale.percent(elapsed), 100 - altitudeY(altitude)]);
   const path = `M${points[0][0]},100 L${points.join(' ')} L${points.at(-1)[0]},100`;
   $('curve').setAttribute('d', path);
   $('area').setAttribute('d', path + 'Z');
-  $('track').style.setProperty('--rise', `${points[0][0] / 10}%`);
-  $('track').style.setProperty('--set', `${points.at(-1)[0] / 10}%`);
+  $('track').style.setProperty('--rise', `${points[0][0]}%`);
+  $('track').style.setProperty('--set', `${points.at(-1)[0]}%`);
   $('ticks').replaceChildren();
   for (let hour = 0; hour <= 24; hour += 4) {
     const tick = document.createElement('span');
     tick.textContent = hour === 24 ? '23:55' : `${String(hour).padStart(2, '0')}:00`;
-    tick.style.left = `${hour === 24 ? 100 : 100 * day.elapsed(hour, 0) / slider.max}%`;
+    tick.style.left = `${hour === 24 ? 100 : scale.percent(day.elapsed(hour, 0))}%`;
     $('ticks').append(tick);
   }
   selectTime();

@@ -18,6 +18,7 @@ Open the loopback URL printed by Vite (normally <http://127.0.0.1:5173/>). `npm 
 - Drag the sun or moon across the chart in five-minute steps. Click the date to open the calendar, or use the previous/next day buttons. The default is **21 June 2026 at 17:00 CEST**, deliberately a daylight example.
 - Drag to pan. Use the wheel, pinch or +/− buttons to zoom. The crosshair resets the view. With the map focused, use the arrow keys, +/− and Home. With the time slider focused, use arrow keys.
 - Click or tap a spot to see whether it gets direct sun at the selected time, the next change and the day's sun hours. With the map focused, use the arrows to move the map under the dashed target, Shift + arrows for small moves and Enter to select. Use the × in the result or Escape on the map to clear. Changing the date recalculates the estimate. Moving the time slider updates the map and the spot's status, not the daily total.
+- Compare the gold daylight curve with the pink **Direct sun at pin** band below it. Drag across either row to change the time. For narrow gaps, read the listed intervals and use the slider's arrow keys to move five minutes at a time.
 - Choose **Copy link** (the chain icon on smaller screens) to share the current view with or without a pin. If the browser blocks copying, use your device’s Copy command on the selected link. Copy a new link after changing the view.
 - Yellow ground is sunlit, slate is shadow and off-white is a building, **not** a prediction of rooftop light. When the sun's center is at or below the horizon, no ground is marked sunlit.
 
@@ -110,13 +111,19 @@ At **17:00 CEST** in the [shared Nieuwmarkt view](https://fredykohv.github.io/su
 
 Before dawn the readout shows night and the first direct sun, not sunrise. After the last interval it shows when direct sun ended. A spot with no direct sun for the day has no change time. The estimate stops at the selected date and can miss changes between five-minute samples.
 
+## Milestone 07: Sunlight timeline
+
+In the [Nieuwmarkt example](https://fredykohv.github.io/sunspot/#v1/2026-06-21/1020/-10/-15/3/-10/-15), the pink band has three sections. The gap from **20:15 to 20:20 CEST** is shade at the pin, even though the gold curve still shows daylight. A five-minute gap can be about one pixel wide on a phone. The band and the text use the same five-minute estimates, not exact transition times.
+
+The chart measures elapsed minutes from midnight to the last slider position (23:55). At this pin, the first bar starts at **10:40 CEST** on [29 March](https://fredykohv.github.io/sunspot/#v1/2026-03-29/580/-10/-15/3/-10/-15) and **09:50 CET** on [25 October](https://fredykohv.github.io/sunspot/#v1/2026-10-25/650/-10/-15/3/-10/-15). The slider reaches those times after 580 and 650 minutes, respectively. A grey band with no pink means no direct sun that day. Clearing the pin or selecting a building or water removes the band.
+
 ## Verification and handoff
 
-Run `npm test` for share-link round trips and invalid inputs, spot intervals, boundary times and totals, both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
+Run `npm test` for share-link round trips and invalid inputs, spot intervals, chart alignment, boundary times and totals, both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
 
 For a visual check, compare De Waag at 09:00 and 17:00 on 21 June. Its shadow should move from west to east-northeast. Switch to 21 December at 17:00: the whole ground should be dark and the clock should read CET.
 
-**Next fresh session:** Add a separate band of the selected spot's direct-sun intervals to the time chart. Keep it distinct from daylight and align it with the slider on both clock-change dates.
+**Next fresh session:** Let users select a listed sun interval to jump to its start with a tap, click or keyboard, without changing the date, pin or map view.
 
 ## Publication
 

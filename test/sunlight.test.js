@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../public/nieuwmarkt.json' with { type: 'json' };
 import { daylightSamples, localDay, spotStatus, sunAt } from '../src/solar.js';
 import { prepareBlock, sunlightAt } from '../src/shadows.js';
+import { timeScale } from '../src/timeline.js';
 
 const blocks = data.blocks.map(prepareBlock);
 
@@ -21,6 +22,33 @@ test('Nieuwmarkt: count each lit step once and keep a five-minute shadow gap', (
     minutes: 740,
     intervals: [{ start: 475, end: 495 }, { start: 510, end: 1215 }, { start: 1220, end: 1235 }],
   });
+});
+
+test('the spot band preserves the five-minute gap and distinguishes shade from no ground selection', () => {
+  const day = localDay('2026-06-21');
+  const { intervals } = sunlightAt(blocks, { x: -10, y: -15 }, daylightSamples(day));
+  const scale = timeScale(day);
+  const bars = scale.spotSegments(intervals);
+  assert.equal(bars.length, 3);
+  const gap = bars[2].left - (bars[1].left + bars[1].width);
+  assert.ok(Math.abs(gap * 1435 / 100 - 5) < 1e-9);
+  assert.deepEqual(scale.spotSegments([]), []);
+  assert.equal(scale.spotSegments(undefined), undefined);
+});
+
+test('spot band edges align with elapsed slider minutes on both clock-change days', () => {
+  for (const [date, last, start, end] of [
+    ['2026-03-29', 1375, 580, 1075],
+    ['2026-10-25', 1495, 650, 1040],
+  ]) {
+    const day = localDay(date);
+    const { intervals } = sunlightAt(blocks, { x: -10, y: -15 }, daylightSamples(day));
+    const scale = timeScale(day);
+    const [bar] = scale.spotSegments(intervals);
+    assert.equal(scale.percent(last), 100);
+    assert.ok(Math.abs(bar.left * last / 100 - start) < 1e-9);
+    assert.ok(Math.abs((bar.left + bar.width) * last / 100 - end) < 1e-9);
+  }
 });
 
 test('the shared spot changes at the start and exclusive end of each sun interval', () => {
