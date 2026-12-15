@@ -94,6 +94,7 @@ function showSpot() {
 function showSpotDetails(result) {
   $('hint').hidden = !!result;
   $('clear-spot').hidden = !result;
+  $('show-pin').hidden = !result;
   ranges.replaceChildren();
   $('sun-hours').hidden = !spotIntervals;
   if (!spotIntervals) {

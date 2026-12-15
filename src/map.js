@@ -94,12 +94,43 @@ function drawLabels(ctx, scale) {
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 export const maxZoom = 8;
+const pinRadius = 11; // 18px ring plus its white outline.
+
+function unobstructed(x, y, panels, gap) {
+  return panels.every(({ left, right, top, bottom }) =>
+    x <= left - gap || x >= right + gap || y <= top - gap || y >= bottom + gap);
+}
+
+export function pinTarget(preferred, viewport, reach, panels) {
+  // Allow a little extra space when possible; fit as much of the pin as we can at the edges.
+  for (const gap of [16, pinRadius, 6, 0]) {
+    const fitX = (x) => clamp(clamp(x, viewport.left + gap, viewport.right - gap), reach.left, reach.right);
+    const fitY = (y) => clamp(clamp(y, viewport.top + gap, viewport.bottom - gap), reach.top, reach.bottom);
+    // The nearest free point on each axis is either the target or a panel edge.
+    const xs = [preferred.x, ...panels.flatMap((p) => [p.left - gap, p.right + gap])].map(fitX);
+    const ys = [preferred.y, ...panels.flatMap((p) => [p.top - gap, p.bottom + gap])].map(fitY);
+    let best;
+    let distance = Infinity;
+    for (const x of xs) {
+      for (const y of ys) {
+        if (!unobstructed(x, y, panels, gap)) continue;
+        const d = Math.hypot(x - preferred.x, y - preferred.y);
+        if (d < distance) {
+          best = { x, y };
+          distance = d;
+        }
+      }
+    }
+    if (best) return best;
+  }
+  return { x: clamp(preferred.x, reach.left, reach.right), y: clamp(preferred.y, reach.top, reach.bottom) };
+}
 
 export function createMap(data, onSpotChange) {
   const map = document.getElementById('map');
   const legend = document.querySelector('.legend');
   const controls = document.querySelector('.controls');
-  const navigation = document.querySelector('.navigation');
+  const overlays = document.querySelectorAll('main .panel, #scale, .credit, #status');
   const pin = document.getElementById('pin');
   const target = document.getElementById('target');
   const scaleBar = document.getElementById('scale');
@@ -117,7 +148,7 @@ export function createMap(data, onSpotChange) {
   let centerX, centerY;
   let vector;
   let spot;
-  let revealSpot = false;
+  let revealSpot;
   let redraw = true;
   let frame;
 
@@ -146,18 +177,9 @@ export function createMap(data, onSpotChange) {
     const point = new DOMPoint(x * ratio, y * ratio);
     const local = point.matrixTransform(buildings.getTransform().inverse());
     spot = spotAt(clamp(local.x, -data.width / 2, data.width / 2), clamp(local.y, -data.height / 2, data.height / 2));
-    positionPin();
     onSpotChange();
-    // Keep the pin clear of the expanded result and time chart.
-    const right = legend.offsetLeft + legend.offsetWidth + 16;
-    const bottom = legend.offsetTop + legend.offsetHeight + 16;
-    const chartTop = controls.offsetTop - 16;
-    if (x < right && y < bottom) {
-      if (height < 330 || right - x < bottom - y) pan(right - x, 0);
-      else pan(0, bottom - y);
-    } else if (Math.abs(x - width / 2) < controls.offsetWidth / 2 + 16 && y > chartTop) {
-      pan(0, chartTop - y);
-    }
+    revealSpot = 'select';
+    schedule();
   }
 
   function clearSpot() {
@@ -171,29 +193,42 @@ export function createMap(data, onSpotChange) {
     const limitY = Math.max(0, (data.height - height / scale) / 2);
     centerX = clamp(centerX, -limitX, limitX);
     centerY = clamp(centerY, -limitY, limitY);
+    return { limitX, limitY };
   }
 
-  function keepSpotVisible() {
-    const x = (spot.x - centerX) * scale + width / 2;
-    const y = (spot.y - centerY) * scale + height / 2;
-    const top = legend.offsetTop + legend.offsetHeight;
-    const bottom = controls.offsetTop;
-    const underLegend = x < legend.offsetLeft + legend.offsetWidth + 12 && y < top + 12;
-    const underNavigation = x > navigation.offsetLeft - 12 && y < navigation.offsetTop + navigation.offsetHeight + 12;
-    const underControls = Math.abs(x - width / 2) < controls.offsetWidth / 2 + 12 && y > bottom - 12;
-    if (x < 12 || x > width - 12 || y < 12 || y > height - 12 || underLegend || underNavigation || underControls) {
-      const pinY = Math.min((top + bottom) / 2, bottom - 16);
-      centerX = spot.x;
-      centerY = spot.y + (height / 2 - pinY) / scale;
-      constrainCenter();
-    }
+  function keepSpotVisible({ limitX, limitY }) {
+    const viewport = map.getBoundingClientRect();
+    const panels = [...overlays].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
+    const midX = viewport.left + width / 2;
+    const midY = viewport.top + height / 2;
+    const x = midX + (spot.x - centerX) * scale;
+    const y = midY + (spot.y - centerY) * scale;
+    if (revealSpot !== 'show' && x >= viewport.left + pinRadius && x <= viewport.right - pinRadius &&
+        y >= viewport.top + pinRadius && y <= viewport.bottom - pinRadius && unobstructed(x, y, panels, pinRadius)) return;
+
+    const reach = {
+      left: midX + (spot.x - limitX) * scale, right: midX + (spot.x + limitX) * scale,
+      top: midY + (spot.y - limitY) * scale, bottom: midY + (spot.y + limitY) * scale,
+    };
+    const top = legend.getBoundingClientRect().bottom;
+    const bottom = controls.getBoundingClientRect().top;
+    const pinY = ((top + 2 * pinRadius <= bottom ? top : viewport.top) + bottom) / 2;
+    const preferred = revealSpot === 'select' ? { x, y } : { x: midX, y: pinY };
+    const point = pinTarget(preferred, viewport, reach, panels);
+    centerX = spot.x + (midX - point.x) / scale;
+    centerY = spot.y + (midY - point.y) / scale;
   }
 
   function render() {
     frame = null;
-    constrainCenter();
-    if (revealSpot && spot) keepSpotVisible();
-    revealSpot = false;
+    const limits = constrainCenter();
+    if (redraw) {
+      const metres = [100, 50, 25, 10, 5, 2, 1].find((n) => n * scale <= 105);
+      scaleBar.textContent = `${metres} m`;
+      scaleBar.style.width = `${metres * scale}px`;
+    }
+    if (revealSpot && spot) keepSpotVisible(limits);
+    revealSpot = null;
     const halfW = width / scale / 2;
     const halfH = height / scale / 2;
     const left = centerX - halfW;
@@ -225,9 +260,6 @@ export function createMap(data, onSpotChange) {
       buildings.lineWidth = 0.65 / scale;
       buildings.stroke(trees);
       drawLabels(buildings, scale);
-      const metres = [100, 50, 25, 10, 5, 2, 1].find((n) => n * scale <= 105);
-      scaleBar.textContent = `${metres} m`;
-      scaleBar.style.width = `${metres * scale}px`;
     }
     shadows.clearRect(left, top, 2 * halfW, 2 * halfH);
     shadows.fillStyle = '#596885';
@@ -248,6 +280,7 @@ export function createMap(data, onSpotChange) {
     frame ??= requestAnimationFrame(render);
   }
   function reset() {
+    revealSpot = null;
     scale = Math.max(minScale, width / 355, height / 245);
     centerX = -25;
     centerY = -22 + 80 / scale;
@@ -265,15 +298,17 @@ export function createMap(data, onSpotChange) {
     }
     if (previousMin === undefined) return reset();
     scale = (scale / previousMin) * minScale;
-    revealSpot = true;
+    revealSpot = 'restore';
     schedule();
   }
   function pan(dx, dy) {
+    revealSpot = null;
     centerX -= dx / scale;
     centerY -= dy / scale;
     schedule();
   }
   function zoom(factor, x = width / 2, y = height / 2) {
+    revealSpot = null;
     const next = clamp(scale * factor, minScale, minScale * maxZoom);
     centerX += (x - width / 2) * (1 / scale - 1 / next);
     centerY += (y - height / 2) * (1 / scale - 1 / next);
@@ -336,6 +371,11 @@ export function createMap(data, onSpotChange) {
   document.getElementById('zoom-in').onclick = keys['+'];
   document.getElementById('zoom-out').onclick = keys['-'];
   document.getElementById('reset').onclick = reset;
+  document.getElementById('show-pin').onclick = () => {
+    if (!spot) return;
+    revealSpot = 'show';
+    schedule();
+  };
   resize();
   new ResizeObserver(resize).observe(map);
   document.fonts.ready.then(() => schedule());
@@ -350,7 +390,7 @@ export function createMap(data, onSpotChange) {
       centerX = view.centerX;
       centerY = view.centerY;
       scale = view.zoom * minScale;
-      revealSpot = true;
+      revealSpot = 'restore';
       schedule();
     },
     spotResult(daylight) {

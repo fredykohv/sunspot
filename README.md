@@ -19,6 +19,7 @@ Open the loopback URL printed by Vite (normally <http://127.0.0.1:5173/>). `npm 
 - Choose **Now** beside the clock, or Tab to it and press Enter or Space. It sets the date and time in Amsterdam, rounded down to the last five-minute mark. Choose it again to refresh.
 - Drag to pan. Use the wheel, pinch or +/− buttons to zoom. The crosshair resets the view. With the map focused, use the arrow keys, +/− and Home. With the time slider focused, use arrow keys.
 - Click or tap a spot to see whether it gets direct sun at the selected time, the next change and the day's sun hours. With the map focused, use the arrows to move the map under the dashed target, Shift + arrows for small moves and Enter to select. Use the × in the result or Escape on the map to clear. Changing the date recalculates the estimate. Moving the time slider updates the map, the spot's status and **Sun left**, but not **Daily sun**.
+- Choose **Show pin** (the pink pin button near the crosshair) to find your spot after panning away. Click or tap it, or Tab to it and press Enter or Space. It appears only while a spot is selected.
 - The spot status shows how long the current sun lasts or how long to wait for sun. **Sun left** also counts later sunny intervals. Tap or click the underlined status, or Tab to it and press Enter or Space, to jump to the next change. Repeat to step through the changes on that date.
 - Compare the gold daylight curve with the pink **Direct sun at pin** band below it. Drag across either row to change the time. A check mark and a thicker pink bar identify the interval at the selected time. Tap or click a listed interval to jump to its start, or Tab to it and press Enter or Space. Scroll the list for more intervals on short screens.
 - Choose **Copy link** (the chain icon on smaller screens) to share the current view with or without a pin. If the browser blocks copying, use your device’s Copy command on the selected link. Copy a new link after changing the view.
@@ -161,15 +162,21 @@ At [20:10 in Nieuwmarkt](https://fredykohv.github.io/sunspot/#v1/2026-06-21/1210
 
 The duration starts at the selected five-minute mark, not the device clock. It does not tick down, even after you choose **Now**. It uses the same estimates as the jump and stops at the end of the selected Amsterdam date. Before dawn it shows the wait for the first direct sun at the pin, not sunrise. There is no duration for buildings, water, an unpinned map or a day without direct sun.
 
+## Milestone 15: Show pin
+
+Open [Nieuwmarkt at 17:00](https://fredykohv.github.io/sunspot/#v1/2026-06-21/1020/-10/-15/3/-10/-15) and drag the pink ring off the screen or under the time chart. Choose **Show pin**. The map pans back to the same spot without changing the zoom, date or time. This also works for buildings and water. The crosshair and Home still reset the map view instead.
+
+The map checks the space around the ring against the panels when you select a spot, open a shared view, resize the map or choose **Show pin**. You can still pan freely. Near the edge of the mapped area, especially when zoomed out, there may be too little room to show the whole ring. Zoom in and choose **Show pin** again to give the map more room to pan.
+
 ## Verification and handoff
 
-Run `npm test` for share-link round trips and invalid inputs, spot intervals, chart alignment, boundary times and totals, both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
+Run `npm test` for pin placement around panels and map edges, share-link round trips and invalid inputs, spot intervals, chart alignment, boundary times and totals, both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
 
 For a visual check, compare De Waag at 09:00 and 17:00 on 21 June. Its shadow should move from west to east-northeast. Switch to 21 December at 17:00: the whole ground should be dark and the clock should read CET.
 
 To check a jump across a clock change, start at midnight on [29 March](https://fredykohv.github.io/sunspot/#v1/2026-03-29/0/-10/-15/3/-10/-15) or [25 October](https://fredykohv.github.io/sunspot/#v1/2026-10-25/0/-10/-15/3/-10/-15). The wait should be **9 h 40 min** in March and **10 h 50 min** in October. Choose the underlined night status. It should take you to the start of the first interval: **10:40 CEST** (580 elapsed minutes) or **09:50 CET** (650 elapsed minutes), respectively.
 
-**Next fresh session:** Add **Show pin** so people who pan away can find their selected spot again. Bring the pin back into view clear of the panels where possible, without changing the zoom, date, time or selection. Support touch and keyboard use.
+**Next fresh session:** Help visitors plan a half-hour stop. Find the earliest start at or after the selected time with 30 uninterrupted minutes of direct sun at the pin that day. Let people jump to it, or say when no such stretch remains. At the example pin on 21 June, a search from 07:55 should skip the first 20-minute interval and find 08:30.
 
 ## Publication
 
