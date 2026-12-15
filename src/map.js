@@ -93,10 +93,13 @@ function drawLabels(ctx, scale) {
 }
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+export const maxZoom = 8;
 
 export function createMap(data, onSpotChange) {
   const map = document.getElementById('map');
   const legend = document.querySelector('.legend');
+  const controls = document.querySelector('.controls');
+  const navigation = document.querySelector('.navigation');
   const pin = document.getElementById('pin');
   const target = document.getElementById('target');
   const scaleBar = document.getElementById('scale');
@@ -114,6 +117,7 @@ export function createMap(data, onSpotChange) {
   let centerX, centerY;
   let vector;
   let spot;
+  let revealSpot = false;
   let redraw = true;
   let frame;
 
@@ -124,18 +128,24 @@ export function createMap(data, onSpotChange) {
     pin.style.top = `${(spot.y - centerY) * scale + height / 2}px`;
   }
 
+  function spotAt(x, y) {
+    // Test the painted paths in local metres, independent of the recipient's viewport.
+    buildings.save();
+    buildings.resetTransform();
+    const inside = (path) => buildings.isPointInPath(path, x, y);
+    const kind = inside(roofs) ? 'Building' : inside(water) && !inside(roads) ? 'Water' : 'Ground';
+    buildings.restore();
+    return { x, y, kind };
+  }
+
   function selectSpot(x, y) {
     if (redraw) {
       cancelAnimationFrame(frame);
       render();
     }
-    // Use the actual painted paths (including holes and roads over water),
-    // not pixel colours, which also include labels, outlines and tree dots.
     const point = new DOMPoint(x * ratio, y * ratio);
-    const inside = (path) => buildings.isPointInPath(path, point.x, point.y);
-    const kind = inside(roofs) ? 'Building' : inside(water) && !inside(roads) ? 'Water' : 'Ground';
     const local = point.matrixTransform(buildings.getTransform().inverse());
-    spot = { x: local.x, y: local.y, kind };
+    spot = spotAt(clamp(local.x, -data.width / 2, data.width / 2), clamp(local.y, -data.height / 2, data.height / 2));
     positionPin();
     onSpotChange();
     // Keep a tap just below the legend visible when the result expands.
@@ -153,14 +163,35 @@ export function createMap(data, onSpotChange) {
     onSpotChange();
   }
 
-  function render() {
-    frame = null;
-    const halfW = width / scale / 2;
-    const halfH = height / scale / 2;
-    const limitX = Math.max(0, data.width / 2 - halfW);
-    const limitY = Math.max(0, data.height / 2 - halfH);
+  function constrainCenter() {
+    const limitX = Math.max(0, (data.width - width / scale) / 2);
+    const limitY = Math.max(0, (data.height - height / scale) / 2);
     centerX = clamp(centerX, -limitX, limitX);
     centerY = clamp(centerY, -limitY, limitY);
+  }
+
+  function keepSpotVisible() {
+    const x = (spot.x - centerX) * scale + width / 2;
+    const y = (spot.y - centerY) * scale + height / 2;
+    const top = legend.offsetTop + legend.offsetHeight;
+    const bottom = controls.offsetTop;
+    const underLegend = x < legend.offsetLeft + legend.offsetWidth + 12 && y < top + 12;
+    const underNavigation = x > navigation.offsetLeft - 12 && y < navigation.offsetTop + navigation.offsetHeight + 12;
+    const underControls = Math.abs(x - width / 2) < controls.offsetWidth / 2 + 12 && y > bottom - 12;
+    if (x < 12 || x > width - 12 || y < 12 || y > height - 12 || underLegend || underNavigation || underControls) {
+      centerX = spot.x;
+      centerY = spot.y + (height - top - bottom) / (2 * scale);
+      constrainCenter();
+    }
+  }
+
+  function render() {
+    frame = null;
+    constrainCenter();
+    if (revealSpot && spot) keepSpotVisible();
+    revealSpot = false;
+    const halfW = width / scale / 2;
+    const halfH = height / scale / 2;
     const left = centerX - halfW;
     const top = centerY - halfH;
 
@@ -219,6 +250,7 @@ export function createMap(data, onSpotChange) {
     schedule();
   }
   function resize() {
+    const previousMin = minScale;
     width = map.clientWidth;
     height = map.clientHeight;
     ratio = Math.min(devicePixelRatio, 2);
@@ -227,7 +259,10 @@ export function createMap(data, onSpotChange) {
       ctx.canvas.width = Math.round(width * ratio);
       ctx.canvas.height = Math.round(height * ratio);
     }
-    reset();
+    if (previousMin === undefined) return reset();
+    scale = (scale / previousMin) * minScale;
+    revealSpot = true;
+    schedule();
   }
   function pan(dx, dy) {
     centerX -= dx / scale;
@@ -235,7 +270,7 @@ export function createMap(data, onSpotChange) {
     schedule();
   }
   function zoom(factor, x = width / 2, y = height / 2) {
-    const next = clamp(scale * factor, minScale, minScale * 8);
+    const next = clamp(scale * factor, minScale, minScale * maxZoom);
     centerX += (x - width / 2) * (1 / scale - 1 / next);
     centerY += (y - height / 2) * (1 / scale - 1 / next);
     scale = next;
@@ -301,6 +336,19 @@ export function createMap(data, onSpotChange) {
   new ResizeObserver(resize).observe(map);
   document.fonts.ready.then(() => schedule());
   return {
+    view() {
+      constrainCenter();
+      return { centerX, centerY, zoom: scale / minScale, spot };
+    },
+    restoreView(view) {
+      spot = view?.spot ? spotAt(view.spot.x, view.spot.y) : null;
+      if (!view) return reset();
+      centerX = view.centerX;
+      centerY = view.centerY;
+      scale = view.zoom * minScale;
+      revealSpot = true;
+      schedule();
+    },
     spotResult(daylight) {
       if (!spot || spot.kind !== 'Ground') return spot;
       return { kind: spot.kind, ...sunlightAt(blocks, spot, daylight) };

@@ -12,6 +12,7 @@
     <header>
       <h1><img src="/sunspot.svg" width="36" height="36" alt="">SunSpot</h1>
       <div class="location"><i data-lucide="map-pin"></i>Nieuwmarkt, Amsterdam</div>
+      <button id="share" aria-label="Copy link to this map view" title="Copy link to this map view" disabled><i data-lucide="link"></i><span>Copy link</span></button>
       <button id="about" aria-label="About this map"><i data-lucide="info"></i><span>About this map</span></button>
     </header>
     <main>
@@ -95,12 +96,19 @@
       </div>
       <div id="status" role="status">Loading map…</div>
     </main>
-    <dialog aria-labelledby="title">
-      <button id="close" aria-label="Close"><i data-lucide="x"></i></button>
+    <dialog id="manual" aria-labelledby="manual-title" aria-describedby="instructions">
+      <button class="close" aria-label="Close"><i data-lucide="x"></i></button>
+      <h2 id="manual-title">Copy link manually</h2>
+      <p id="instructions">SunSpot couldn’t copy the link. Use your device’s Copy command on the selected text.</p>
+      <input id="link" type="text" readonly autofocus aria-label="Link to this map view">
+    </dialog>
+    <dialog id="info" aria-labelledby="title">
+      <button class="close" aria-label="Close"><i data-lucide="x"></i></button>
       <h2 id="title">About this map</h2>
       <p>SunSpot estimates where sunlight reaches the ground in clear skies. Drag the sun to change Amsterdam time. Pan and zoom to explore, or use the arrow and +/− keys on the map.</p>
       <h3>Sun hours at a spot</h3>
       <p>Tap or click the ground. With the map focused, use the arrows to aim, Shift + arrows for small moves, Enter to select and Escape to clear. Each sunlit sample counts for the next five minutes. Short spells of sun or shade can be missed. Times are local to Amsterdam on the selected date.</p>
+      <p>Use Copy link to share your map view, date, time and any selected spot. Copy a new link after making changes.</p>
       <h3>Estimated building heights</h3>
       <p>Each roof section is a flat block with an estimated height above the ground. Sloped roofs, trees, awnings, terrain and weather are not included in the shadows. Tree dots are for orientation only.</p>
       <h3>Limited coverage</h3>

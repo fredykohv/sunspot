@@ -18,6 +18,7 @@ Open the loopback URL printed by Vite (normally <http://127.0.0.1:5173/>). `npm 
 - Drag the sun or moon across the chart in five-minute steps. Click the date to open the calendar, or use the previous/next day buttons. The default is **21 June 2026 at 17:00 CEST**, deliberately a daylight example.
 - Drag to pan. Use the wheel, pinch or +/− buttons to zoom. The crosshair resets the view. With the map focused, use the arrow keys, +/− and Home. With the time slider focused, use arrow keys.
 - Click or tap a spot for its direct-sun intervals and daily total. With the map focused, use the arrows to move the map under the dashed target, Shift + arrows for small moves and Enter to select. Use the × in the result or Escape on the map to clear. Changing the date recalculates the estimate. Moving the time slider changes the map, not the daily total.
+- Choose **Copy link** (the chain icon on smaller screens) to share the current view with or without a pin. If the browser blocks copying, use your device’s Copy command on the selected link. Copy a new link after changing the view.
 - Yellow ground is sunlit, slate is shadow and off-white is a building, **not** a prediction of rooftop light. When the sun's center is at or below the horizon, no ground is marked sunlit.
 
 ## How it works
@@ -97,13 +98,19 @@ On **21 June 2026**, the spot at local `(−10, −15)` in Nieuwmarkt gets an es
 
 The pin stays at the same map coordinates when you pan or zoom. The app checks the painted footprint paths, then tests ground against the same swept roof edges used to draw shadows. Each sunlit sample counts from its time up to, but not including, the next five-minute step. The estimate uses elapsed minutes on the selected Amsterdam day, including on clock-change dates. A short sun or shade interval can fall between samples. The calculation assumes clear skies and only buildings cast shadows. The data, coverage and heights are unchanged.
 
+## Milestone 05: Share a map view
+
+[Open the Nieuwmarkt example](https://fredykohv.github.io/sunspot/#v1/2026-06-21/1020/-10/-15/3/-10/-15) to see the pin at `(−10, −15)` at **17:00 CEST on 21 June 2026** and its **12 h 20 min** estimate. The part after `#` stores the format version, Amsterdam date, elapsed minutes since local midnight, map center in local metres, zoom relative to the minimum scale and optional pin coordinates. On 25 October 2026, `150` means 02:30 CEST and `210` means 02:30 CET, regardless of the reader’s time zone.
+
+The browser does not send the fragment to Pages. Anyone with the link can read the coordinates. SunSpot recalculates the result with the current map and model, so a link is not a saved forecast or a fixed image. Different screen shapes show different extents. The map adjusts the center to stay within bounds and bring a hidden pin into view where possible. Near the edges, controls can still cover it. An invalid link shows a notice and opens the default view without a pin.
+
 ## Verification and handoff
 
-Run `npm test` for spot intervals and totals, both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
+Run `npm test` for share-link round trips and invalid inputs, spot intervals and totals, both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
 
 For a visual check, compare De Waag at 09:00 and 17:00 on 21 June. Its shadow should move from west to east-northeast. Switch to 21 December at 17:00: the whole ground should be dark and the clock should read CET.
 
-**Next fresh session:** Add a share link that opens the same spot, Amsterdam date and time, and map view so another person can check the estimate.
+**Next fresh session:** Show whether the selected ground spot is in sun or shade at the slider time and when that changes next. Reuse its daily intervals as the slider moves.
 
 ## Publication
 

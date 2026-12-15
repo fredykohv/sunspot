@@ -53,8 +53,9 @@ h1 { font-size: 26px; letter-spacing: -1.3px; font-weight: 850; margin: 0; }
   font-size: 15px;
 }
 .location svg { color: #657178; }
-#about {
-  margin-left: auto;
+#share { margin-left: auto; }
+#about { margin-left: 8px; }
+header button {
   padding: 10px 16px;
   border-radius: 24px;
   border: 1px solid #dde1e3;
@@ -253,16 +254,22 @@ canvas { pointer-events: none; }
   border-top-left-radius: 6px;
 }
 .credit a:not(:hover) { text-decoration: none; }
-#status { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); padding: 14px; }
+#status { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); width: max-content; max-width: 90%; pointer-events: none; }
+#status:not(:empty) { padding: 14px; }
 dialog { border: none; width: min(470px, 94%); border-radius: 22px; padding: 28px; color: inherit; }
 dialog::backdrop { background: #15203266; }
 dialog p { line-height: 1.55; color: #505a65; }
 dialog h2 { margin: 0; letter-spacing: -.6px; }
 dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
-#close { float: right; width: 30px; height: 30px; border-radius: 50%; }
+.close { float: right; width: 30px; height: 30px; border-radius: 50%; }
+#link { width: 100%; padding: 10px; font-size: 16px; cursor: text; }
 .sources { margin-bottom: 0; font-size: 12px; }
 @media (max-width: 920px) {
   #scale { bottom: 266px; }
+}
+@media (max-width: 745px) {
+  header button span { display: none; }
+  header button { padding: 10px; }
 }
 @media (max-width: 620px) {
   body { --edge: 12px; }
@@ -270,8 +277,7 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   h1 { font-size: 21px; gap: 4px; }
   h1 img { width: 29px; height: 29px; }
   .location { padding-left: 12px; margin-left: 12px; max-width: 128px; font-size: 12px; }
-  .location svg, #about span { display: none; }
-  #about { padding: 9px; }
+  .location svg { display: none; }
   .legend { padding: 12px; gap: 5px 11px; font-size: 12px; }
   .spot { width: 216px; padding-top: 8px; }
   #total { font-size: 15px; }
@@ -295,6 +301,7 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   .credit { font-size: 9px; }
 }
 @media (max-width: 380px) {
+  .location { padding-left: 8px; margin: 0 6px 0 8px; }
   .date label svg, .readings svg { display: none; }
   .date label { min-width: 82px; }
   .date button { width: 28px; }

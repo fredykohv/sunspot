@@ -1,21 +1,24 @@
 import {
-  CalendarDays, ChevronLeft, ChevronRight, Info, LocateFixed, MapPin, Minus, Moon,
+  CalendarDays, ChevronLeft, ChevronRight, Info, Link, LocateFixed, MapPin, Minus, Moon,
   Plus, Sun, Sunrise, Sunset, X, createIcons,
 } from 'lucide';
 import { daylightSamples, daylightTimes, localDay, step, sunAt } from './solar.js';
 import { createMap } from './map.js';
+import { readShareHash, shareHash } from './share.js';
 
 createIcons({ icons: {
-  CalendarDays, ChevronLeft, ChevronRight, Info, LocateFixed, MapPin, Minus,
+  CalendarDays, ChevronLeft, ChevronRight, Info, Link, LocateFixed, MapPin, Minus,
   Moon, Plus, Sun, Sunrise, Sunset, X,
 } });
 const $ = (id) => document.getElementById(id);
-const info = document.querySelector('dialog');
-$('about').onclick = () => info.showModal();
-$('close').onclick = () => info.close();
+$('about').onclick = () => $('info').showModal();
+for (const dialog of document.querySelectorAll('dialog')) {
+  dialog.querySelector('.close').onclick = () => dialog.close();
+}
 
 const date = $('date');
 const slider = $('time');
+const defaultHour = 17;
 let day;
 let daylight;
 let selected;
@@ -70,7 +73,7 @@ function altitudeY(altitude) {
   return Math.max(0, altitude) * 1.35;
 }
 
-function selectDate(value) {
+function selectDate(value, elapsed) {
   day = localDay(value);
   const noon = day.at(day.elapsed(12, 0));
   date.value = value;
@@ -84,7 +87,7 @@ function selectDate(value) {
   $('set').textContent = sunset;
   slider.step = step;
   slider.max = day.minutes - step;
-  slider.value = day.elapsed(selected?.hour ?? 17, selected?.minute ?? 0);
+  slider.value = elapsed ?? day.elapsed(selected?.hour ?? defaultHour, selected?.minute ?? 0);
 
   daylight = daylightSamples(day);
   const points = daylight.map(({ elapsed, altitude }) => [1000 * elapsed / slider.max, 100 - altitudeY(altitude)]);
@@ -116,6 +119,34 @@ $('previous').onclick = () => selectDate(selected.toPlainDate().subtract({ days:
 $('next').onclick = () => selectDate(selected.toPlainDate().add({ days: 1 }).toString());
 selectDate(date.value);
 
+let statusTimer;
+function notify(message = '') {
+  clearTimeout(statusTimer);
+  $('status').textContent = message;
+  if (message) statusTimer = setTimeout(() => notify(), 4000);
+}
+
+function copyManually(url) {
+  $('link').value = url;
+  $('manual').showModal();
+  $('link').select();
+}
+
+$('share').onclick = async () => {
+  const hash = shareHash({
+    date: selected.toPlainDate().toString(), elapsed: slider.valueAsNumber, ...map.view(),
+  });
+  const url = location.origin + location.pathname + hash;
+  if (!navigator.clipboard?.writeText) return copyManually(url);
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    return copyManually(url);
+  }
+  notify('Map link copied');
+};
+$('link').onclick = () => $('link').select();
+
 try {
   const response = await fetch('./nieuwmarkt.json');
   if (!response.ok) throw new Error(`Map request returned ${response.status}`);
@@ -124,7 +155,16 @@ try {
   $('omitted').textContent = `${data.omitted} roof sections without usable heights were excluded.`;
   map = createMap(data, showSpot);
   map.setSun(sunAt(selected));
-  $('status').hidden = true;
+  notify();
+  function openLink() {
+    const view = readShareHash(location.hash, data, date);
+    map.restoreView(view);
+    selectDate(view?.date ?? date.defaultValue, view?.elapsed ?? defaultHour * 60);
+    notify(!view && location.hash ? 'Invalid map link. Showing the default view.' : '');
+  }
+  if (location.hash) openLink();
+  window.addEventListener('hashchange', openLink);
+  $('share').disabled = false;
 } catch (error) {
   $('status').textContent = 'Map unavailable. Reload the page to try again.';
   console.error(error);
