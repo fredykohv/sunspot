@@ -20,6 +20,7 @@ for (const dialog of document.querySelectorAll('dialog')) {
 const date = $('date');
 const slider = $('time');
 const ranges = $('intervals');
+const band = $('spot-band');
 const defaultHour = 17;
 let day;
 let scale;
@@ -31,13 +32,22 @@ let map;
 
 function showSpotLight() {
   const light = $('spot-light');
-  const text = spotIntervals ? spotStatus(day, spotIntervals, slider.valueAsNumber, night) : '';
+  const { text, activeIndex } = spotIntervals
+    ? spotStatus(day, spotIntervals, slider.valueAsNumber, night)
+    : { text: '', activeIndex: -1 };
   if (light.textContent !== text) light.textContent = text;
+  for (let i = 0; i < ranges.children.length; i++) {
+    const button = ranges.children[i];
+    const current = i === activeIndex ? 'time' : null;
+    if (button.ariaCurrent === current) continue;
+    button.ariaCurrent = current;
+    band.children[i].classList.toggle('active', i === activeIndex);
+    if (current) button.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 function showSpotBand() {
   const segments = scale.spotSegments(spotIntervals);
-  const band = $('spot-band');
   band.toggleAttribute('hidden', !segments);
   band.replaceChildren();
   for (const { left, width } of segments ?? []) {
@@ -53,7 +63,11 @@ function showSpot() {
   const result = map?.spotResult(daylight);
   spotIntervals = result?.intervals;
   showSpotBand();
+  showSpotDetails(result);
   showSpotLight();
+}
+
+function showSpotDetails(result) {
   $('hint').hidden = !!result;
   $('clear-spot').hidden = !result;
   ranges.replaceChildren();

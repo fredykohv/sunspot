@@ -37,15 +37,19 @@ export function zoneLabel(time) {
 }
 
 export function spotStatus(day, intervals, elapsed, night) {
-  if (!intervals.length) return night ? 'Night · No sun all day' : 'In shade all day';
-  const next = intervals.find(({ end }) => elapsed < end);
-  if (!next) {
-    return `${night ? 'Night' : 'Shade'} · Sun ended at ${clock(day.at(intervals.at(-1).end))}`;
+  if (!intervals.length) {
+    return { text: night ? 'Night · No sun all day' : 'In shade all day', activeIndex: -1 };
   }
-  const lit = elapsed >= next.start;
+  const index = intervals.findIndex(({ end }) => elapsed < end);
+  if (index === -1) {
+    const text = `${night ? 'Night' : 'Shade'} · Sun ended at ${clock(day.at(intervals.at(-1).end))}`;
+    return { text, activeIndex: -1 };
+  }
+  const next = intervals[index];
+  const lit = !night && elapsed >= next.start;
   const change = day.at(lit ? next.end : next.start);
   const label = lit ? 'Direct sun until' : night ? 'Night · Sun at' : 'Shade until';
-  return `${label} ${clock(change)} ${zoneLabel(change)}`;
+  return { text: `${label} ${clock(change)} ${zoneLabel(change)}`, activeIndex: lit ? index : -1 };
 }
 
 export function daylightTimes(noon) {

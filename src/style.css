@@ -141,6 +141,20 @@ canvas { pointer-events: none; }
   color: var(--pin);
 }
 #intervals button:hover { background: #fbe0ec; }
+#intervals button[aria-current="time"] {
+  gap: 5px;
+  font-weight: 800;
+  background: #fbd5e5;
+  border-color: var(--pin);
+}
+#intervals button[aria-current="time"]::before {
+  content: "";
+  width: 5px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
 #estimate:not(:empty) { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; font-weight: 500; text-wrap: balance; }
 #clear-spot { position: absolute; top: 1px; right: -9px; width: 40px; height: 40px; border-radius: 50%; }
 .dark .legend { grid-template-columns: auto auto; }
@@ -218,9 +232,15 @@ canvas { pointer-events: none; }
   width: 100%;
   height: 7px;
   background: #e6eaf0;
-  fill: var(--pin);
+  fill: #b94775;
+  overflow: visible;
   border-radius: 4px;
   pointer-events: none;
+}
+#spot-band rect.active {
+  fill: var(--pin);
+  transform-origin: center;
+  transform: scaleY(1.85);
 }
 .timeline:has(#spot-band:not([hidden])) { margin-bottom: 49px; }
 #spot-band:not([hidden]) ~ #ticks span { top: calc(100% + 29px); }
