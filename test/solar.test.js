@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { localDay, shadowVector, sunAt } from '../src/solar.js';
+import { amsterdamNow, clock, localDay, shadowVector, sunAt, zoneLabel } from '../src/solar.js';
 
 function near(actual, expected, tolerance = 1e-9) {
   assert.ok(Math.abs(actual - expected) < tolerance, `${actual} not near ${expected}`);
@@ -43,4 +43,24 @@ test('Amsterdam skips the spring gap and distinguishes both autumn 02:30 instant
   assert.equal(autumn.at(210).hour, 2);
   assert.equal(autumn.at(150).offset, '+02:00');
   assert.equal(autumn.at(210).offset, '+01:00');
+});
+
+test('Now rounds down on the Amsterdam date, including across midnight', () => {
+  assert.deepEqual(amsterdamNow(Date.parse('2026-06-21T21:59:59.999Z')), { date: '2026-06-21', elapsed: 1435 });
+  assert.deepEqual(amsterdamNow(Date.parse('2026-06-21T22:04:59.999Z')), { date: '2026-06-22', elapsed: 0 });
+  assert.deepEqual(amsterdamNow(Date.parse('2026-06-21T22:05:00Z')), { date: '2026-06-22', elapsed: 5 });
+});
+
+test('Now follows the spring jump and keeps both occurrences of the autumn hour', () => {
+  for (const [instant, elapsed, local] of [
+    ['2026-03-29T00:59:59Z', 115, '01:55 CET'],
+    ['2026-03-29T01:00:00Z', 120, '03:00 CEST'],
+    ['2026-10-25T00:34:00Z', 150, '02:30 CEST'],
+    ['2026-10-25T01:34:00Z', 210, '02:30 CET'],
+  ]) {
+    const now = amsterdamNow(Date.parse(instant));
+    assert.equal(now.elapsed, elapsed);
+    const time = localDay(now.date).at(now.elapsed);
+    assert.equal(`${clock(time)} ${zoneLabel(time)}`, local);
+  }
 });

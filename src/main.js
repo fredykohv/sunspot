@@ -3,7 +3,8 @@ import {
   Plus, Sun, Sunrise, Sunset, X, createIcons,
 } from 'lucide';
 import {
-  clock, daylightSamples, daylightTimes, localDay, remainingSunMinutes, spotStatus, step, sunAt, zoneLabel,
+  amsterdamNow, clock, daylightSamples, daylightTimes, localDay, remainingSunMinutes, spotStatus,
+  step, sunAt, zoneLabel,
 } from './solar.js';
 import { createMap } from './map.js';
 import { readShareHash, shareHash } from './share.js';
@@ -178,6 +179,11 @@ date.onblur = () => {
 date.onclick = () => date.showPicker?.();
 $('previous').onclick = () => selectDate(selected.toPlainDate().subtract({ days: 1 }).toString());
 $('next').onclick = () => selectDate(selected.toPlainDate().add({ days: 1 }).toString());
+$('now').onclick = () => {
+  const { date: today, elapsed } = amsterdamNow();
+  if (today < date.min || today > date.max) return notify('Device clock outside the supported date range.');
+  selectDate(today, elapsed);
+};
 selectDate(date.value);
 
 let statusTimer;
@@ -225,6 +231,7 @@ try {
   }
   if (location.hash) openLink();
   window.addEventListener('hashchange', openLink);
+  $('now').disabled = false;
   $('share').disabled = false;
 } catch (error) {
   $('status').textContent = 'Map unavailable. Reload the page to try again.';

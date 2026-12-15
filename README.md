@@ -16,6 +16,7 @@ npm run dev
 Open the loopback URL printed by Vite (normally <http://127.0.0.1:5173/>). `npm ci` needs network access. The map, fonts, icons and calculations then run locally without a key, tile server or data refresh. Stop the server with Ctrl+C.
 
 - Drag the sun or moon across the chart in five-minute steps. Click the date to open the calendar, or use the previous/next day buttons. The default is **21 June 2026 at 17:00 CEST**, deliberately a daylight example.
+- Choose **Now** beside the clock, or Tab to it and press Enter or Space. It sets the date and time in Amsterdam, rounded down to the last five-minute mark. Choose it again to refresh.
 - Drag to pan. Use the wheel, pinch or +/− buttons to zoom. The crosshair resets the view. With the map focused, use the arrow keys, +/− and Home. With the time slider focused, use arrow keys.
 - Click or tap a spot to see whether it gets direct sun at the selected time, the next change and the day's sun hours. With the map focused, use the arrows to move the map under the dashed target, Shift + arrows for small moves and Enter to select. Use the × in the result or Escape on the map to clear. Changing the date recalculates the estimate. Moving the time slider updates the map, the spot's status and **Sun left**, but not **Daily sun**.
 - Compare the gold daylight curve with the pink **Direct sun at pin** band below it. Drag across either row to change the time. A check mark and a thicker pink bar identify the interval at the selected time. Tap or click a listed interval to jump to its start, or Tab to it and press Enter or Space. Scroll the list for more intervals on short screens.
@@ -26,7 +27,7 @@ Open the loopback URL printed by Vite (normally <http://127.0.0.1:5173/>). `npm 
 
 Plain JavaScript and Canvas 2D keep this small area independent of a map provider. Vite serves and bundles it. `src/map.js` draws ground, shadows and buildings on separate layers; only the shadow layer needs repainting while scrubbing. Map units are metres in Dutch RD New (EPSG:28992), relative to (121868, 487285), with screen y increasing south.
 
-`src/solar.js` uses SunCalc 2 at 52.372436° N, 4.900687° E. The Temporal polyfill interprets dates in `Europe/Amsterdam`, independent of the device zone. The slider measures elapsed minutes from local midnight. It skips the missing spring hour and shows both autumn occurrences, distinguished by CEST/CET. On date changes a missing time moves forward by the gap; an ambiguous time uses its first occurrence.
+`src/solar.js` uses SunCalc 2 at 52.372436° N, 4.900687° E. The Temporal polyfill interprets dates in `Europe/Amsterdam`, independent of the device zone. The slider measures elapsed minutes from local midnight. It skips the missing spring hour and shows both autumn occurrences, distinguished by CEST/CET. When you change the day with the calendar or arrows, a missing time moves forward by the gap; an ambiguous time uses its first occurrence.
 
 Each flat roof section casts a shadow opposite the sun, with length `height / tan(apparent solar altitude)`. The map adds 0.385° to the true bearing for local grid convergence. Sweeping each polygon edge by that displacement produces the ground shadow. The opaque mask prevents overlapping shadows from darkening twice. Published sunrise/sunset use the top of the solar disc; the model switches at the center, a few minutes apart.
 
@@ -135,6 +136,12 @@ At [17:00 in Nieuwmarkt](https://fredykohv.github.io/sunspot/#v1/2026-06-21/1020
 
 The estimate counts only the part of each direct-sun interval at or after the selected time. Before dawn it equals the daily total. It stops at the end of the selected Amsterdam day, even when the clocks change. Both values use the same five-minute samples and assume clear skies and building shadows only. Buildings and water have no ground estimate.
 
+## Milestone 11: Amsterdam time now
+
+At **17:04:59** in Amsterdam, **Now** selects **17:00**. It keeps the pin, map center and zoom, even in a shared view. The shadows, sunlight totals and highlighted interval reflect that five-minute mark. **Copy link** shares the selected date and time, not a request to read the recipient's clock. The address bar stays unchanged.
+
+**Now** reads the device clock once, not its local time zone. It does not track time or correct an inaccurate clock. On 25 October 2026, 00:34 UTC selects [02:30 CEST](https://fredykohv.github.io/sunspot/#v1/2026-10-25/150/-10/-15/3/-10/-15), while 01:34 UTC selects [02:30 CET](https://fredykohv.github.io/sunspot/#v1/2026-10-25/210/-10/-15/3/-10/-15). These are 150 and 210 minutes after Amsterdam midnight.
+
 ## Verification and handoff
 
 Run `npm test` for share-link round trips and invalid inputs, spot intervals, chart alignment, boundary times and totals, both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
@@ -143,7 +150,7 @@ For a visual check, compare De Waag at 09:00 and 17:00 on 21 June. Its shadow sh
 
 To check a jump across a clock change, start at midnight on [29 March](https://fredykohv.github.io/sunspot/#v1/2026-03-29/0/-10/-15/3/-10/-15) or [25 October](https://fredykohv.github.io/sunspot/#v1/2026-10-25/0/-10/-15/3/-10/-15). Choose the first interval. Check for **10:40 CEST** (580 elapsed minutes) or **09:50 CET** (650 elapsed minutes), respectively.
 
-**Next fresh session:** Add a **Now** button that sets the date and slider to the current Amsterdam time rounded down to the nearest five minutes. Keep the map view and pin, including during the repeated autumn hour.
+**Next fresh session:** Add **−5 min** and **+5 min** buttons for precise time changes on touchscreens. Step through elapsed time across clock changes and disable each button at its end of the slider.
 
 ## Publication
 

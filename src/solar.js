@@ -9,6 +9,12 @@ const radians = Math.PI / 180;
 export const gridConvergence = 0.385;
 export const step = 5;
 
+export function amsterdamNow(epochMilliseconds = Date.now()) {
+  const time = Temporal.Instant.fromEpochMilliseconds(epochMilliseconds).toZonedDateTimeISO(zone);
+  const minutes = (epochMilliseconds - time.startOfDay().epochMilliseconds) / 60000;
+  return { date: time.toPlainDate().toString(), elapsed: Math.floor(minutes / step) * step };
+}
+
 // Count elapsed minutes, not clock labels: a local day can have 23 or 25 hours.
 export function localDay(date) {
   const start = Temporal.PlainDate.from(date).toZonedDateTime(zone);

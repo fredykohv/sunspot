@@ -204,6 +204,13 @@ canvas { pointer-events: none; }
 .time { display: flex; align-items: baseline; gap: 9px; }
 #clock { font-size: 40px; font-weight: 750; letter-spacing: -2px; line-height: 1.1; }
 #zone { font-size: 13px; color: var(--muted); font-weight: 650; }
+#now {
+  margin: 0 auto 0 16px;
+  width: 64px;
+  height: 42px;
+  border: 1px solid #dfe2e4;
+  border-radius: 12px;
+}
 .date { display: flex; border: 1px solid #dfe2e4; border-radius: 12px; overflow: hidden; }
 .date button { height: 40px; width: 36px; }
 .date label {
@@ -358,6 +365,7 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   #clock { font-size: 30px; letter-spacing: -1px; }
   .time { gap: 5px; }
   #zone { font-size: 11px; }
+  #now { margin-left: 8px; width: 52px; height: 38px; font-size: 13px; }
   .date label { font-size: 13px; min-width: 104px; gap: 5px; }
   .date button { width: 32px; height: 36px; }
   .date svg { width: 16px; }
@@ -369,6 +377,11 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   #scale { bottom: 232px; }
   main:has(#spot-band:not([hidden])) #scale { bottom: 274px; }
   .credit { font-size: 9px; }
+}
+@media (max-width: 410px) {
+  .time { flex-direction: column; gap: 0; }
+  #clock { font-size: 26px; }
+  #now { margin: 0; }
 }
 @media (max-width: 380px) {
   .location { padding-left: 8px; margin: 0 6px 0 8px; }
