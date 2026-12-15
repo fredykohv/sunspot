@@ -42,6 +42,11 @@ export function zoneLabel(time) {
   return time.offset === '+02:00' ? 'CEST' : 'CET';
 }
 
+export function duration(minutes) {
+  const hours = Math.floor(minutes / 60);
+  return [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ') || '0 min';
+}
+
 export function remainingSunMinutes(intervals, elapsed) {
   let minutes = 0;
   for (const { start, end } of intervals) {
@@ -67,7 +72,12 @@ export function spotStatus(day, intervals, elapsed, night) {
   }
   const change = day.at(nextChange);
   const label = lit ? 'Direct sun until' : night ? 'Night · Sun at' : 'Shade until';
-  return { text: `${label} ${clock(change)} ${zoneLabel(change)}`, activeIndex: lit ? index : -1, nextChange };
+  return {
+    text: `${label} ${clock(change)} ${zoneLabel(change)}`,
+    until: `${duration(nextChange - elapsed)} until ${lit ? 'shade' : 'sun'}`,
+    activeIndex: lit ? index : -1,
+    nextChange,
+  };
 }
 
 export function daylightTimes(noon) {

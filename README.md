@@ -19,7 +19,7 @@ Open the loopback URL printed by Vite (normally <http://127.0.0.1:5173/>). `npm 
 - Choose **Now** beside the clock, or Tab to it and press Enter or Space. It sets the date and time in Amsterdam, rounded down to the last five-minute mark. Choose it again to refresh.
 - Drag to pan. Use the wheel, pinch or +/− buttons to zoom. The crosshair resets the view. With the map focused, use the arrow keys, +/− and Home. With the time slider focused, use arrow keys.
 - Click or tap a spot to see whether it gets direct sun at the selected time, the next change and the day's sun hours. With the map focused, use the arrows to move the map under the dashed target, Shift + arrows for small moves and Enter to select. Use the × in the result or Escape on the map to clear. Changing the date recalculates the estimate. Moving the time slider updates the map, the spot's status and **Sun left**, but not **Daily sun**.
-- Tap or click the underlined spot status, or Tab to it and press Enter or Space, to jump to the next change in direct sun. Repeat to step through the changes on that date.
+- The spot status shows how long the current sun lasts or how long to wait for sun. **Sun left** also counts later sunny intervals. Tap or click the underlined status, or Tab to it and press Enter or Space, to jump to the next change. Repeat to step through the changes on that date.
 - Compare the gold daylight curve with the pink **Direct sun at pin** band below it. Drag across either row to change the time. A check mark and a thicker pink bar identify the interval at the selected time. Tap or click a listed interval to jump to its start, or Tab to it and press Enter or Space. Scroll the list for more intervals on short screens.
 - Choose **Copy link** (the chain icon on smaller screens) to share the current view with or without a pin. If the browser blocks copying, use your device’s Copy command on the selected link. Copy a new link after changing the view.
 - Yellow ground is sunlit, slate is shadow and off-white is a building, **not** a prediction of rooftop light. When the sun's center is at or below the horizon, no ground is marked sunlit.
@@ -155,15 +155,21 @@ Start at [20:10 in Nieuwmarkt](https://fredykohv.github.io/sunspot/#v1/2026-06-2
 
 Each jump selects the next start or end of a direct-sun interval, not sunrise or sunset. Before dawn it goes to the first sun at the pin. The times are five-minute estimates and can miss shorter changes. There is no jump after the last change, on a day with no direct sun, or without a ground pin. The jump never goes to tomorrow.
 
+## Milestone 14: Time until sun or shade
+
+At [20:10 in Nieuwmarkt](https://fredykohv.github.io/sunspot/#v1/2026-06-21/1210/-10/-15/3/-10/-15), the pin shows **5 min until shade** at **20:15 CEST**. **Sun left** is **20 min** because the sun returns later. Jump to **20:15** to see **5 min until sun**, then to **20:20** to see **15 min until shade**. At **20:35** there is no further change that day, so the duration disappears.
+
+The duration starts at the selected five-minute mark, not the device clock. It does not tick down, even after you choose **Now**. It uses the same estimates as the jump and stops at the end of the selected Amsterdam date. Before dawn it shows the wait for the first direct sun at the pin, not sunrise. There is no duration for buildings, water, an unpinned map or a day without direct sun.
+
 ## Verification and handoff
 
 Run `npm test` for share-link round trips and invalid inputs, spot intervals, chart alignment, boundary times and totals, both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
 
 For a visual check, compare De Waag at 09:00 and 17:00 on 21 June. Its shadow should move from west to east-northeast. Switch to 21 December at 17:00: the whole ground should be dark and the clock should read CET.
 
-To check a jump across a clock change, start at midnight on [29 March](https://fredykohv.github.io/sunspot/#v1/2026-03-29/0/-10/-15/3/-10/-15) or [25 October](https://fredykohv.github.io/sunspot/#v1/2026-10-25/0/-10/-15/3/-10/-15). Choose the underlined night status. It should take you to the start of the first interval: **10:40 CEST** (580 elapsed minutes) or **09:50 CET** (650 elapsed minutes), respectively.
+To check a jump across a clock change, start at midnight on [29 March](https://fredykohv.github.io/sunspot/#v1/2026-03-29/0/-10/-15/3/-10/-15) or [25 October](https://fredykohv.github.io/sunspot/#v1/2026-10-25/0/-10/-15/3/-10/-15). The wait should be **9 h 40 min** in March and **10 h 50 min** in October. Choose the underlined night status. It should take you to the start of the first interval: **10:40 CEST** (580 elapsed minutes) or **09:50 CET** (650 elapsed minutes), respectively.
 
-**Next fresh session:** Show how long the current stretch of sun will last or how long to wait for sun. At 20:10 in the June example, show **5 min until shade** alongside **20 min** of total sun left. At 20:15, show **5 min until sun**. Omit the countdown when there is no later change that day.
+**Next fresh session:** Add **Show pin** so people who pan away can find their selected spot again. Bring the pin back into view clear of the panels where possible, without changing the zoom, date, time or selection. Support touch and keyboard use.
 
 ## Publication
 

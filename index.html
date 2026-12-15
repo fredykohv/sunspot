@@ -30,7 +30,7 @@
         <span><b></b>Building</span>
         <div class="spot">
           <div id="hint"><i data-lucide="map-pin"></i><span>Select a spot for sun hours</span><span>Pan with arrows · Enter to select</span></div>
-          <div id="spot-light" role="status"></div>
+          <div id="spot-light" role="status" aria-atomic="true"></div>
           <div id="sun-hours" hidden>
             <div role="status" aria-atomic="true">Sun left <strong id="remaining"></strong></div>
             <div role="status" aria-atomic="true">Daily sun <strong id="total"></strong></div>
@@ -118,7 +118,7 @@
       <p>SunSpot estimates where sunlight reaches the ground in clear skies. Drag the sun to change Amsterdam time, or use −5 min and +5 min to step through the selected day. Pan and zoom to explore, or use the arrow and +/− keys on the map.</p>
       <p>Choose Now to jump to the current Amsterdam date and time, rounded down to five minutes. The clock stays there until you change it.</p>
       <h3>Sun hours at a spot</h3>
-      <p>Sun left counts direct sun from the selected time to the end of the Amsterdam day. It includes later intervals but skips gaps in the shade. Daily sun counts the whole day.</p>
+      <p>Time until shade or sun counts from the selected time to the next change at the pin. Sun left adds up all direct sun from the selected time to the end of the Amsterdam day, skipping gaps in the shade. Daily sun counts the whole day.</p>
       <p>The gold curve shows daylight. The lower band shows direct sun at the pin in pink. A check mark and a thicker bar show which interval contains the selected time. Gaps mean shade or night. Choose a listed interval to jump to its start. You can also Tab to an interval and press Enter or Space.</p>
       <p>Tap or click the ground to see sun or shade at the selected time. Choose the underlined status to jump to the next change in direct sun that day. With the map focused, use the arrows to aim, Shift + arrows for small moves, Enter to select and Escape to clear. Each sunlit sample counts for the next five minutes. Short spells of sun or shade can be missed. Times are local to Amsterdam on the selected date.</p>
       <p>Use Copy link to share your map view, date, time and any selected spot. Copy a new link after making changes.</p>

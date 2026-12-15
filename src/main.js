@@ -3,7 +3,7 @@ import {
   Plus, Sun, Sunrise, Sunset, X, createIcons,
 } from 'lucide';
 import {
-  amsterdamNow, clock, daylightSamples, daylightTimes, localDay, remainingSunMinutes, spotStatus,
+  amsterdamNow, clock, daylightSamples, daylightTimes, duration, localDay, remainingSunMinutes, spotStatus,
   step, sunAt, zoneLabel,
 } from './solar.js';
 import { createMap } from './map.js';
@@ -25,8 +25,14 @@ const slider = $('time');
 const ranges = $('intervals');
 const band = $('spot-band');
 const changeButton = document.createElement('button');
+const changeTime = document.createElement('span');
+const changeDuration = document.createElement('small');
 changeButton.type = 'button';
-changeButton.title = 'Jump to the next change in direct sun';
+changeButton.append(changeTime, changeDuration);
+// Keep focus on the last jump until the user leaves it, then show plain text.
+changeButton.onblur = () => {
+  if (!changeButton.value) changeButton.replaceWith(changeTime.textContent);
+};
 const defaultHour = 17;
 let day;
 let scale;
@@ -36,24 +42,20 @@ let night;
 let spotIntervals;
 let map;
 
-function duration(minutes) {
-  const hours = Math.floor(minutes / 60);
-  return [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ') || '0 min';
-}
-
 function showSpotLight() {
   if (!spotIntervals) return;
   const elapsed = slider.valueAsNumber;
   const light = $('spot-light');
-  const { text, activeIndex, nextChange } = spotStatus(day, spotIntervals, elapsed, night);
-  if (nextChange === undefined) {
+  const { text, until, activeIndex, nextChange } = spotStatus(day, spotIntervals, elapsed, night);
+  if (nextChange === undefined && document.activeElement !== changeButton) {
     if (light.textContent !== text) light.textContent = text;
   } else {
-    changeButton.value = nextChange;
-    if (changeButton.textContent !== text) {
-      changeButton.textContent = text;
-      changeButton.setAttribute('aria-label', `${text}. Jump to next change`);
-    }
+    changeButton.value = nextChange ?? '';
+    changeButton.ariaDisabled = until ? null : 'true';
+    changeButton.title = until ? 'Jump to the next change in direct sun' : '';
+    if (changeTime.textContent !== text) changeTime.textContent = text;
+    changeDuration.textContent = until ?? '';
+    changeButton.ariaLabel = until ? `${text}. ${until}. Jump to next change` : text;
     if (!changeButton.isConnected) light.replaceChildren(changeButton);
   }
   const remaining = duration(remainingSunMinutes(spotIntervals, elapsed));
@@ -180,8 +182,9 @@ function selectTime() {
 }
 
 function jumpToTime({ target }) {
-  if (!(target instanceof HTMLButtonElement)) return;
-  slider.valueAsNumber = Number(target.value);
+  const button = target.closest('button');
+  if (!button || button.ariaDisabled === 'true') return;
+  slider.valueAsNumber = Number(button.value);
   selectTime();
 }
 
