@@ -15,7 +15,7 @@ npm run dev
 
 Open the loopback URL printed by Vite (normally <http://127.0.0.1:5173/>). `npm ci` needs network access. The map, fonts, icons and calculations then run locally without a key, tile server or data refresh. Stop the server with Ctrl+C.
 
-- Drag the sun or moon across the chart in five-minute steps. Click the date to open the calendar, or use the previous/next day buttons. The default is **21 June 2026 at 17:00 CEST**, deliberately a daylight example.
+- Drag the sun or moon across the chart, or use **−5 min** and **+5 min** beside the clock to move one step at a time. Tap or click either button, or Tab to it and press Enter or Space. Click the date to open the calendar, or use the previous/next day buttons. The default is **21 June 2026 at 17:00 CEST**, deliberately a daylight example.
 - Choose **Now** beside the clock, or Tab to it and press Enter or Space. It sets the date and time in Amsterdam, rounded down to the last five-minute mark. Choose it again to refresh.
 - Drag to pan. Use the wheel, pinch or +/− buttons to zoom. The crosshair resets the view. With the map focused, use the arrow keys, +/− and Home. With the time slider focused, use arrow keys.
 - Click or tap a spot to see whether it gets direct sun at the selected time, the next change and the day's sun hours. With the map focused, use the arrows to move the map under the dashed target, Shift + arrows for small moves and Enter to select. Use the × in the result or Escape on the map to clear. Changing the date recalculates the estimate. Moving the time slider updates the map, the spot's status and **Sun left**, but not **Daily sun**.
@@ -142,6 +142,12 @@ At **17:04:59** in Amsterdam, **Now** selects **17:00**. It keeps the pin, map c
 
 **Now** reads the device clock once, not its local time zone. It does not track time or correct an inaccurate clock. On 25 October 2026, 00:34 UTC selects [02:30 CEST](https://fredykohv.github.io/sunspot/#v1/2026-10-25/150/-10/-15/3/-10/-15), while 01:34 UTC selects [02:30 CET](https://fredykohv.github.io/sunspot/#v1/2026-10-25/210/-10/-15/3/-10/-15). These are 150 and 210 minutes after Amsterdam midnight.
 
+## Milestone 12: Five-minute controls
+
+At [20:15 in Nieuwmarkt](https://fredykohv.github.io/sunspot/#v1/2026-06-21/1215/-10/-15/3/-10/-15), choose **+5 min**. Direct sun returns to the pinned spot at **20:20 CEST**. The last interval gains a check mark and a thicker pink bar. **−5 min** returns to shade. The shadows change, but **Sun left** stays at **15 min** because the gap adds no sunlight. **Copy link** shares the selected step with the same pin, map center and zoom.
+
+Each step is five elapsed minutes, not necessarily five minutes on the clock. Try **+5 min** and then **−5 min** at [01:55 CET on 29 March](https://fredykohv.github.io/sunspot/#v1/2026-03-29/115/-10/-15/3/-10/-15) and [02:55 CEST on 25 October](https://fredykohv.github.io/sunspot/#v1/2026-10-25/175/-10/-15/3/-10/-15). The next times are **03:00 CEST** and **02:00 CET**, respectively. The buttons stop at the ends of the selected Amsterdam date: **−5 min** is disabled at **00:00** and **+5 min** at **23:55**, even on 23- and 25-hour days. Use the date controls to change days.
+
 ## Verification and handoff
 
 Run `npm test` for share-link round trips and invalid inputs, spot intervals, chart alignment, boundary times and totals, both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
@@ -150,7 +156,7 @@ For a visual check, compare De Waag at 09:00 and 17:00 on 21 June. Its shadow sh
 
 To check a jump across a clock change, start at midnight on [29 March](https://fredykohv.github.io/sunspot/#v1/2026-03-29/0/-10/-15/3/-10/-15) or [25 October](https://fredykohv.github.io/sunspot/#v1/2026-10-25/0/-10/-15/3/-10/-15). Choose the first interval. Check for **10:40 CEST** (580 elapsed minutes) or **09:50 CET** (650 elapsed minutes), respectively.
 
-**Next fresh session:** Add **−5 min** and **+5 min** buttons for precise time changes on touchscreens. Step through elapsed time across clock changes and disable each button at its end of the slider.
+**Next fresh session:** Let users jump to the next change between sun and shade at the pin. At 20:10 in the June example, the first jump should select 20:15 and the next should select 20:20. Offer no jump when there is no later change that day.
 
 ## Publication
 

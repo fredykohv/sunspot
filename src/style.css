@@ -200,16 +200,17 @@ canvas { pointer-events: none; }
   font-variant-numeric: tabular-nums;
   box-shadow: 0 12px 36px #1c253534, 0 2px 5px #24303415;
 }
-.toolbar, .readings { display: flex; align-items: center; justify-content: space-between; }
-.time { display: flex; align-items: baseline; gap: 9px; }
+.toolbar, .time-picker, .readings { display: flex; align-items: center; justify-content: space-between; }
+.time-picker { width: 294px; }
+.time { display: flex; align-items: baseline; gap: 6px; }
 #clock { font-size: 40px; font-weight: 750; letter-spacing: -2px; line-height: 1.1; }
 #zone { font-size: 13px; color: var(--muted); font-weight: 650; }
-#now {
-  margin: 0 auto 0 16px;
+.time-picker button, #now {
   width: 64px;
-  height: 42px;
+  height: 44px;
   border: 1px solid #dfe2e4;
   border-radius: 12px;
+  touch-action: manipulation;
 }
 .date { display: flex; border: 1px solid #dfe2e4; border-radius: 12px; overflow: hidden; }
 .date button { height: 40px; width: 36px; }
@@ -339,10 +340,7 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
 .sources { margin-bottom: 0; font-size: 12px; }
 @media (max-width: 920px) {
   #scale { bottom: 266px; }
-  main:has(#spot-band:not([hidden])) #scale { bottom: 250px; }
-}
-@media (max-width: 920px) and (min-height: 671px) {
-  main:has(#spot-band:not([hidden])) #scale { bottom: 306px; }
+  main:has(#spot-band:not([hidden])) #scale { bottom: 300px; }
 }
 @media (max-width: 745px) {
   header button span { display: none; }
@@ -362,13 +360,6 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   .legend b { width: 12px; height: 12px; }
   .navigation button, .compass { width: 40px; height: 40px; }
   .controls { width: calc(100% - 20px); padding: 15px 16px 12px; bottom: 26px; border-radius: 20px; }
-  #clock { font-size: 30px; letter-spacing: -1px; }
-  .time { gap: 5px; }
-  #zone { font-size: 11px; }
-  #now { margin-left: 8px; width: 52px; height: 38px; font-size: 13px; }
-  .date label { font-size: 13px; min-width: 104px; gap: 5px; }
-  .date button { width: 32px; height: 36px; }
-  .date svg { width: 16px; }
   .timeline { height: 47px; margin-bottom: 31px; }
   #ticks span { font-size: 10px; }
   .readings { font-size: 11px; padding-top: 10px; }
@@ -378,38 +369,72 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   main:has(#spot-band:not([hidden])) #scale { bottom: 274px; }
   .credit { font-size: 9px; }
 }
-@media (max-width: 410px) {
-  .time { flex-direction: column; gap: 0; }
-  #clock { font-size: 26px; }
-  #now { margin: 0; }
+@media (max-width: 670px), (max-height: 560px) {
+  .time-picker { width: 244px; }
+  #clock { font-size: 30px; letter-spacing: -1px; }
+  .time { gap: 5px; }
+  #zone { font-size: 11px; }
+  .time-picker button, #now { width: 58px; font-size: 13px; }
+  .date label { font-size: 13px; min-width: 104px; gap: 5px; }
+  .date button { width: 32px; height: 36px; }
+  .date svg { width: 16px; }
+}
+@media (max-width: 539px) and (min-height: 561px), (max-width: 479px) {
+  .toolbar { flex-wrap: wrap; row-gap: 6px; }
+  .time-picker { width: 100%; }
+  .time-picker button, #now { width: 68px; }
+  #now { height: 38px; }
+  .date { flex: 1; margin-left: 10px; }
+  .date label { flex: 1; }
+  .date button { width: 42px; }
+  #scale { bottom: 276px; }
+  main:has(#spot-band:not([hidden])) #scale { bottom: 318px; }
+}
+@media (min-width: 480px) and (max-width: 539px) and (max-height: 560px) {
+  .time-picker { width: 222px; }
+  .time-picker button { width: 54px; }
+  .time #clock { font-size: 26px; }
+  #now { width: 48px; }
+  .date label { min-width: 84px; }
+  .date label svg { display: none; }
+  .date button { width: 28px; }
+  .legend { left: 6px; padding-inline: 8px; }
+  .spot { width: 206px; }
 }
 @media (max-width: 380px) {
   .location { padding-left: 8px; margin: 0 6px 0 8px; }
-  .date label svg, .readings svg { display: none; }
-  .date label { min-width: 82px; }
-  .date button { width: 28px; }
+  .date label svg { display: none; }
+  .date label { min-width: 84px; }
+  .readings svg { display: none; }
   .readings { font-size: 10px; }
 }
 @media (max-width: 620px), (max-height: 560px) {
   #spot-light { font-size: 14px; }
 }
-@media (max-height: 610px), (min-width: 621px) and (max-height: 670px) {
+@media (max-height: 670px) {
   #intervals:not(:empty) { max-height: 56px; margin-top: 2px; }
 }
-@media (min-width: 621px) and (min-height: 561px) and (max-height: 670px) {
-  .controls:has(#spot-band:not([hidden])) { padding-block: 10px 8px; bottom: 24px; }
-  .timeline:has(#spot-band:not([hidden])) { height: 44px; margin-top: 8px; }
+@media (min-height: 561px) and (max-height: 670px) {
+  .controls:has(#spot-band:not([hidden])) { padding-block: 8px; bottom: 24px; }
+  .timeline:has(#spot-band:not([hidden])) { height: 32px; margin-top: 12px; }
+  .timeline:has(#spot-band:not([hidden])) + .chart-key { margin-bottom: 4px; }
+  .controls:has(#spot-band:not([hidden])) .readings { padding-top: 5px; }
+  main:has(#spot-band:not([hidden])) #scale { bottom: 228px; }
+}
+@media (max-width: 539px) and (max-height: 670px) {
+  main:has(#spot-band:not([hidden])) #scale { bottom: 272px; }
 }
 @media (max-height: 560px) {
   header { height: 48px; }
   #target { top: calc(50% - 68px); }
-  .legend { top: 8px; padding: 6px 12px; font-size: 12px; line-height: 1.15; gap: 4px 10px; }
-  .spot { margin-top: 0; padding-top: 4px; width: 216px; }
+  #night svg { width: 14px; height: 14px; }
+  .legend { top: 8px; padding-block: 6px; font-size: 12px; line-height: 1.15; gap: 4px 10px; }
+  .spot { margin-top: 0; padding-top: 4px; max-width: 216px; }
   #estimate:not(:empty) { font-size: 11px; margin-top: 2px; }
-  #clear-spot { top: -4px; height: 34px; }
-  .controls { bottom: 20px; padding: 8px 20px; width: min(460px, calc(100% - 24px)); }
+  #clear-spot { top: -9px; height: 34px; }
+  .controls { bottom: 20px; padding: 8px 16px; width: min(540px, calc(100% - 24px)); }
   .readings, #scale { display: none; }
-  .timeline { height: 32px; margin-top: 8px; margin-bottom: 32px; }
+  .timeline { height: 32px; margin-top: 12px; margin-bottom: 32px; }
   .timeline:has(#spot-band:not([hidden])) + .chart-key { margin-bottom: 0; font-size: 11px; }
   #clock { font-size: 28px; }
   .date button { height: 32px; }
@@ -419,6 +444,8 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
 }
 @media (max-height: 400px) {
   .spot:has(#intervals:not(:empty)) #estimate { display: none; }
+  #sun-hours:not([hidden]) { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: -.35px; }
+  #sun-hours strong { display: inline; }
 }
 @media (max-height: 380px) {
   #intervals:not(:empty) { max-height: 44px; }
@@ -432,6 +459,6 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
 }
 @media (max-height: 335px) {
   .legend { top: 4px; padding-block: 4px; }
-  .timeline { margin-top: 4px; }
+  .navigation { top: 4px; }
   .controls { bottom: 18px; }
 }

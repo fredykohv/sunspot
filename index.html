@@ -56,9 +56,12 @@
       <div id="scale"></div>
       <section class="panel controls" aria-label="Date and local time">
         <div class="toolbar">
-          <div class="time">
-            <output for="time" id="clock"></output>
-            <span id="zone"></span>
+          <div class="time-picker">
+            <button id="earlier" type="button" aria-label="−5 min, move time back" disabled>−5 min</button>
+            <output class="time" for="time" aria-atomic="true">
+              <span id="clock"></span> <span id="zone"></span>
+            </output>
+            <button id="later" type="button" aria-label="+5 min, move time forward" disabled>+5 min</button>
           </div>
           <button id="now" type="button" aria-label="Now in Amsterdam" title="Jump to Amsterdam time, rounded down to 5 minutes" disabled>Now</button>
           <div class="date">
@@ -112,7 +115,7 @@
     <dialog id="info" aria-labelledby="title">
       <button class="close" aria-label="Close"><i data-lucide="x"></i></button>
       <h2 id="title">About this map</h2>
-      <p>SunSpot estimates where sunlight reaches the ground in clear skies. Drag the sun to change Amsterdam time. Pan and zoom to explore, or use the arrow and +/− keys on the map.</p>
+      <p>SunSpot estimates where sunlight reaches the ground in clear skies. Drag the sun to change Amsterdam time, or use −5 min and +5 min to step through the selected day. Pan and zoom to explore, or use the arrow and +/− keys on the map.</p>
       <p>Choose Now to jump to the current Amsterdam date and time, rounded down to five minutes. The clock stays there until you change it.</p>
       <h3>Sun hours at a spot</h3>
       <p>Sun left counts direct sun from the selected time to the end of the Amsterdam day. It includes later intervals but skips gaps in the shade. Daily sun counts the whole day.</p>

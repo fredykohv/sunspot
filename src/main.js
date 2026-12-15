@@ -105,17 +105,20 @@ function showSpotDetails(result) {
 }
 
 function updateSun() {
-  selected = day.at(slider.valueAsNumber);
+  const elapsed = slider.valueAsNumber;
+  selected = day.at(elapsed);
   const time = clock(selected);
   const zone = zoneLabel(selected);
   const sun = sunAt(selected);
   night = sun.altitude <= 0;
   document.body.classList.toggle('dark', night);
-  $('clock').value = time;
+  $('earlier').disabled = elapsed === 0;
+  $('later').disabled = elapsed === scale.max;
+  $('clock').textContent = time;
   $('zone').textContent = zone;
   $('elevation').textContent = night ? 'No direct sun' : `Sun height ${Math.round(sun.altitude)}°`;
   slider.setAttribute('aria-valuetext', `${time} ${zone}`);
-  $('marker').style.left = `${scale.percent(slider.valueAsNumber)}%`;
+  $('marker').style.left = `${scale.percent(elapsed)}%`;
   $('marker').style.height = `${altitudeY(sun.altitude)}%`;
   map?.setSun(sun);
 }
@@ -165,6 +168,14 @@ function selectTime() {
 }
 
 slider.oninput = selectTime;
+$('earlier').onclick = () => {
+  slider.stepDown();
+  selectTime();
+};
+$('later').onclick = () => {
+  slider.stepUp();
+  selectTime();
+};
 ranges.onclick = ({ target }) => {
   if (!(target instanceof HTMLButtonElement)) return;
   slider.valueAsNumber = Number(target.value);
