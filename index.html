@@ -35,7 +35,13 @@
             <div role="status" aria-atomic="true">Sun left <strong id="remaining"></strong></div>
             <div role="status" aria-atomic="true">Daily sun <strong id="total"></strong></div>
           </div>
-          <div id="half-hour" role="status" aria-atomic="true"></div>
+          <div id="visit" role="radiogroup" aria-label="Sunny visit duration" hidden>
+            Visit
+            <label><input type="radio" name="minutes" value="15">15 min</label>
+            <label><input type="radio" name="minutes" value="30">30 min</label>
+            <label><input type="radio" name="minutes" value="60">60 min</label>
+          </div>
+          <div id="visit-result" role="status" aria-atomic="true"></div>
           <div id="intervals"></div>
           <small id="estimate"></small>
           <button id="clear-spot" aria-label="Clear spot" title="Clear spot" hidden><i data-lucide="x"></i></button>
@@ -121,11 +127,11 @@
       <p>Choose Now to jump to the current Amsterdam date and time, rounded down to five minutes. The clock stays there until you change it.</p>
       <h3>Sun hours at a spot</h3>
       <p>Time until shade or sun counts from the selected time to the next change at the pin. Sun left adds up all direct sun from the selected time to the end of the Amsterdam day, skipping gaps in the shade. Daily sun counts the whole day.</p>
-      <p>30 min of sun looks for the first uninterrupted half-hour of direct sun at or after the selected time that day. If it starts later, choose the underlined time to jump there. Even five minutes of shade breaks the stretch.</p>
+      <p>Under Visit, choose 15, 30 or 60 minutes to find the first uninterrupted stretch of direct sun at or after the selected time that day. If it starts later, choose the underlined time to jump there. Even five minutes of shade breaks the stretch.</p>
       <p>The gold curve shows daylight. The lower band shows direct sun at the pin in pink. A check mark and a thicker bar show which interval contains the selected time. Gaps mean shade or night. Choose a listed interval to jump to its start. You can also Tab to an interval and press Enter or Space.</p>
       <p>Tap or click the ground to see sun or shade at the selected time. Choose the underlined status to jump to the next change in direct sun that day. With the map focused, use the arrows to aim, Shift + arrows for small moves, Enter to select and Escape to clear. Each sunlit sample counts for the next five minutes. Short spells of sun or shade can be missed. Times are local to Amsterdam on the selected date.</p>
       <p>Choose Show pin (the pink pin button) to find your spot again without changing the zoom or time. Near the map edges, a panel may still cover the pin.</p>
-      <p>Use Copy link to share your map view, date, time and any selected spot. Copy a new link after making changes.</p>
+      <p>Use Copy link to share your map view, date, time, visit duration and any selected spot. Copy a new link after making changes.</p>
       <h3>Estimated building heights</h3>
       <p>Each roof section is a flat block with an estimated height above the ground. Sloped roofs, trees, awnings, terrain and weather are not included in the shadows. Tree dots are for orientation only.</p>
       <h3>Limited coverage</h3>

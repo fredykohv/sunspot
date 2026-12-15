@@ -3,7 +3,7 @@ import {
   Plus, Sun, Sunrise, Sunset, X, createIcons,
 } from 'lucide';
 import {
-  amsterdamNow, clock, daylightSamples, daylightTimes, duration, firstSunnyHalfHour, localDay,
+  amsterdamNow, clock, daylightSamples, daylightTimes, defaultVisitMinutes, duration, firstSunnyVisit, localDay,
   remainingSunMinutes, spotStatus, step, sunAt, zoneLabel,
 } from './solar.js';
 import { createMap } from './map.js';
@@ -25,7 +25,8 @@ const slider = $('time');
 const ranges = $('intervals');
 const band = $('spot-band');
 const showChange = timeJump($('spot-light'), 'Jump to the next change in direct sun');
-const showHalfHour = timeJump($('half-hour'), 'Jump to 30 minutes of uninterrupted sun');
+const visit = $('visit');
+const showVisit = timeJump($('visit-result'), 'Jump to the start of uninterrupted sun');
 const defaultHour = 17;
 let day;
 let scale;
@@ -62,20 +63,34 @@ function timeJump(container, action) {
   };
 }
 
+function visitMinutes() {
+  return Number(visit.querySelector(':checked').value);
+}
+
+function selectVisit(minutes) {
+  visit.querySelector(`[value="${minutes}"]`).checked = true;
+}
+
+function showVisitStart() {
+  const minutes = visitMinutes();
+  const elapsed = slider.valueAsNumber;
+  const start = firstSunnyVisit(spotIntervals, elapsed, minutes);
+  if (start === undefined) {
+    showVisit(`No ${minutes} min stretch of sun left`);
+  } else if (start === elapsed) {
+    showVisit(`${minutes} min of sun from selected time`);
+  } else {
+    const time = day.at(start);
+    showVisit(`${minutes} min of sun: Go to ${clock(time)} ${zoneLabel(time)}`, start);
+  }
+}
+
 function showSpotLight() {
   if (!spotIntervals) return;
   const elapsed = slider.valueAsNumber;
   const { text, until, activeIndex, nextChange } = spotStatus(day, spotIntervals, elapsed, night);
   showChange(text, nextChange, until);
-  const start = firstSunnyHalfHour(spotIntervals, elapsed);
-  if (start === undefined) {
-    showHalfHour('No 30 min stretch of sun left');
-  } else if (start === elapsed) {
-    showHalfHour('30 min of sun from selected time');
-  } else {
-    const time = day.at(start);
-    showHalfHour(`30 min of sun: Go to ${clock(time)} ${zoneLabel(time)}`, start);
-  }
+  showVisitStart();
   const remaining = duration(remainingSunMinutes(spotIntervals, elapsed));
   if ($('remaining').textContent !== remaining) $('remaining').textContent = remaining;
   for (let i = 0; i < ranges.children.length; i++) {
@@ -115,9 +130,10 @@ function showSpotDetails(result) {
   $('show-pin').hidden = !result;
   ranges.replaceChildren();
   $('sun-hours').hidden = !spotIntervals;
+  visit.hidden = !spotIntervals;
   if (!spotIntervals) {
     $('spot-light').textContent = result?.kind ?? '';
-    $('half-hour').textContent = '';
+    $('visit-result').textContent = '';
     $('remaining').textContent = '';
     $('total').textContent = '';
     $('estimate').textContent = result ? 'Select ground for sun hours.' : '';
@@ -218,6 +234,8 @@ $('later').onclick = () => {
   selectTime();
 };
 ranges.onclick = jumpToTime;
+visit.onchange = showVisitStart;
+selectVisit(defaultVisitMinutes);
 date.onchange = () => {
   if (date.reportValidity()) selectDate(date.value);
 };
@@ -249,7 +267,7 @@ function copyManually(url) {
 
 $('share').onclick = async () => {
   const hash = shareHash({
-    date: selected.toPlainDate().toString(), elapsed: slider.valueAsNumber, ...map.view(),
+    date: selected.toPlainDate().toString(), elapsed: slider.valueAsNumber, visitMinutes: visitMinutes(), ...map.view(),
   });
   const url = location.origin + location.pathname + hash;
   if (!navigator.clipboard?.writeText) return copyManually(url);
@@ -274,6 +292,7 @@ try {
   function openLink() {
     const view = readShareHash(location.hash, data, date);
     map.restoreView(view);
+    selectVisit(view?.visitMinutes ?? defaultVisitMinutes);
     selectDate(view?.date ?? date.defaultValue, view?.elapsed ?? defaultHour * 60);
     notify(!view && location.hash ? 'Invalid map link. Showing the default view.' : '');
   }

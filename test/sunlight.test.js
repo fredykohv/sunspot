@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../public/nieuwmarkt.json' with { type: 'json' };
-import { daylightSamples, firstSunnyHalfHour, localDay, remainingSunMinutes, spotStatus, sunAt } from '../src/solar.js';
+import { daylightSamples, firstSunnyVisit, localDay, remainingSunMinutes, spotStatus, sunAt } from '../src/solar.js';
 import { prepareBlock, sunlightAt } from '../src/shadows.js';
 import { timeScale } from '../src/timeline.js';
 
@@ -43,17 +43,24 @@ test('remaining sun uses elapsed minutes at Amsterdam noon on clock-change days'
   }
 });
 
-test('a sunny half-hour must fit in one interval at or after the selected time', () => {
+test('a sunny visit must fit in one interval at or after the selected time', () => {
   const day = localDay('2026-06-21');
   const { intervals } = sunlightAt(blocks, { x: -10, y: -15 }, daylightSamples(day));
-  for (const [elapsed, start] of [
-    [0, 510], [475, 510], [495, 510], [510, 510], [1020, 1020],
-    [1185, 1185], [1190, undefined], [1215, undefined], [1435, undefined],
+  for (const [elapsed, short, standard, long] of [
+    [0, 475, 510, 510], [475, 475, 510, 510], [480, 480, 510, 510],
+    [485, 510, 510, 510], [495, 510, 510, 510], [510, 510, 510, 510],
+    [1155, 1155, 1155, 1155], [1160, 1160, 1160, undefined],
+    [1185, 1185, 1185, undefined], [1190, 1190, undefined, undefined],
+    [1200, 1200, undefined, undefined], [1205, 1220, undefined, undefined],
+    [1215, 1220, undefined, undefined], [1220, 1220, undefined, undefined],
+    [1225, undefined, undefined, undefined], [1435, undefined, undefined, undefined],
   ]) {
-    assert.equal(firstSunnyHalfHour(intervals, elapsed), start, `at minute ${elapsed}`);
+    for (const [minutes, start] of [[15, short], [30, standard], [60, long]]) {
+      assert.equal(firstSunnyVisit(intervals, elapsed, minutes), start, `${minutes} min at minute ${elapsed}`);
+    }
   }
   assert.equal(remainingSunMinutes(intervals, 1190), 40);
-  assert.equal(firstSunnyHalfHour([], 0), undefined);
+  assert.equal(firstSunnyVisit([], 0, 15), undefined);
 });
 
 test('the half-hour starts and ends in elapsed minutes on short and long Amsterdam days', () => {
@@ -63,9 +70,9 @@ test('the half-hour starts and ends in elapsed minutes on short and long Amsterd
     const day = localDay(date);
     const { intervals } = sunlightAt(blocks, { x: -10, y: -15 }, daylightSamples(day));
     const latest = day.elapsed(...last);
-    assert.equal(firstSunnyHalfHour(intervals, 0), first);
-    assert.equal(firstSunnyHalfHour(intervals, latest), latest);
-    assert.equal(firstSunnyHalfHour(intervals, latest + 5), undefined);
+    assert.equal(firstSunnyVisit(intervals, 0), first);
+    assert.equal(firstSunnyVisit(intervals, latest), latest);
+    assert.equal(firstSunnyVisit(intervals, latest + 5), undefined);
   }
 });
 

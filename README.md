@@ -21,9 +21,9 @@ Open the loopback URL printed by Vite (normally <http://127.0.0.1:5173/>). `npm 
 - Click or tap a spot to see whether it gets direct sun at the selected time, the next change and the day's sun hours. With the map focused, use the arrows to move the map under the dashed target, Shift + arrows for small moves and Enter to select. Use the × in the result or Escape on the map to clear. Changing the date recalculates the estimate. Moving the time slider updates the map, the spot's status and **Sun left**, but not **Daily sun**.
 - Choose **Show pin** (the pink pin button near the crosshair) to find your spot after panning away. Click or tap it, or Tab to it and press Enter or Space. It appears only while a spot is selected.
 - The spot status shows how long the current sun lasts or how long to wait for sun. **Sun left** also counts later sunny intervals. Tap or click the underlined status, or Tab to it and press Enter or Space, to jump to the next change. Repeat to step through the changes on that date.
-- **30 min of sun** looks for the first uninterrupted half-hour at the pin, starting no earlier than the selected time. If it starts later, tap or click the underlined **Go to** time, or Tab to it and press Enter or Space.
+- Under **Visit**, choose **15 min**, **30 min** (default) or **60 min**. Tap or click a duration, or Tab to the selected option and use the arrow keys. SunSpot finds the first uninterrupted stretch of direct sun long enough for your visit. If it starts later, choose the underlined **Go to** time, or Tab to it and press Enter or Space.
 - Compare the gold daylight curve with the pink **Direct sun at pin** band below it. Drag across either row to change the time. A check mark and a thicker pink bar identify the interval at the selected time. Tap or click a listed interval to jump to its start, or Tab to it and press Enter or Space. Scroll the list for more intervals on short screens.
-- Choose **Copy link** (the chain icon on smaller screens) to share the current view with or without a pin. If the browser blocks copying, use your device’s Copy command on the selected link. Copy a new link after changing the view.
+- Choose **Copy link** (the chain icon on smaller screens) to share the current view and visit duration, with or without a pin. If the browser blocks copying, use your device’s Copy command on the selected link. Copy a new link after changing the view.
 - Yellow ground is sunlit, slate is shadow and off-white is a building, **not** a prediction of rooftop light. When the sun's center is at or below the horizon, no ground is marked sunlit.
 
 ## How it works
@@ -177,6 +177,14 @@ At [19:45](https://fredykohv.github.io/sunspot/#v1/2026-06-21/1185/-10/-15/3/-10
 
 The search uses elapsed minutes in the ground pin's existing intervals. It stops at the end of the selected Amsterdam day, even when the clocks change. The estimate assumes clear skies and building shadows only. It can miss shade between five-minute samples.
 
+## Milestone 17: Choose a visit duration
+
+At [19:50 in Nieuwmarkt](https://fredykohv.github.io/sunspot/#v2/2026-06-21/1190/-10/-15/3/-10/-15/15), a **15 min** visit fits immediately. Neither **30 min** nor **60 min** fits. The pin gets 25 minutes of sun before the next shadow and 15 minutes after it. At [07:55](https://fredykohv.github.io/sunspot/#v2/2026-06-21/475/-10/-15/3/-10/-15/60), a 15-minute visit also fits immediately, but both longer visits start at **08:30 CEST**.
+
+Changing the duration leaves the clock and map in place. The choice stays selected when you change the time, date or pin. The search uses the ground pin's five-minute samples, never joins separate intervals and stops at the end of the selected Amsterdam day. It cannot account for clouds or shade between samples.
+
+New `#v2` links end with the visit duration in minutes, after the optional pin coordinates. [Older `#v1` links](https://fredykohv.github.io/sunspot/#v1/2026-06-21/1190/-10/-15/3/-10/-15) open with **30 min** selected. A missing or invalid duration in a `#v2` link rejects the whole view. SunSpot shows a notice and opens the default map without a pin.
+
 ## Verification and handoff
 
 Run `npm test` for pin placement around panels and map edges, share-link round trips and invalid inputs, spot intervals, chart alignment, boundary times and totals, both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
@@ -185,7 +193,7 @@ For a visual check, compare De Waag at 09:00 and 17:00 on 21 June. Its shadow sh
 
 To check a jump across a clock change, start at midnight on [29 March](https://fredykohv.github.io/sunspot/#v1/2026-03-29/0/-10/-15/3/-10/-15) or [25 October](https://fredykohv.github.io/sunspot/#v1/2026-10-25/0/-10/-15/3/-10/-15). The wait should be **9 h 40 min** in March and **10 h 50 min** in October. Choose the underlined night status. It should take you to the start of the first interval: **10:40 CEST** (580 elapsed minutes) or **09:50 CET** (650 elapsed minutes), respectively.
 
-**Next fresh session:** Let visitors choose a 15-, 30- or 60-minute stop, with 30 minutes as the default. At the example pin at 19:50, a 15-minute stop should work from the selected time, but neither longer stay should fit. Keep the chosen duration in shared links and open existing links with the 30-minute default.
+**Next fresh session:** Show when the suggested visit ends so visitors can plan around their next appointment. At the example pin at 07:55, show **07:55–08:10** for 15 minutes and **08:30–09:30** for 60 minutes. Keep the jump to the start of a later visit.
 
 ## Publication
 

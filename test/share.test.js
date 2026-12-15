@@ -8,14 +8,29 @@ const dates = { min: '2000-01-01', max: '2099-12-31' };
 const read = (hash) => readShareHash(hash, bounds, dates);
 const view = {
   date: '2026-06-21', elapsed: 1020, centerX: -10, centerY: -15, zoom: 3,
-  spot: { x: -10, y: -15 },
+  spot: { x: -10, y: -15 }, visitMinutes: 30,
 };
 
-test('a shared view keeps exact local coordinates, or no selection', () => {
+test('v1 links default to a 30-minute visit with or without a pin', () => {
   assert.deepEqual(read('#v1/2026-06-21/1020/-10/-15/3/-10/-15'), view);
-  for (const spot of [null, { x: 0, y: 0 }, { x: -9.99999999999999, y: 1e-12 }]) {
-    const state = { ...view, centerY: 15.123456, zoom: 2.8645, spot };
-    assert.deepEqual(read(shareHash(state)), state);
+  assert.deepEqual(read('#v1/2026-06-21/1020/-10/-15/3'), { ...view, spot: null });
+});
+
+test('shared views keep visit duration and exact local coordinates, or no selection', () => {
+  for (const visitMinutes of [15, 30, 60]) {
+    for (const spot of [null, { x: 0, y: 0 }, { x: -9.99999999999999, y: 1e-12 }]) {
+      const state = { ...view, centerY: 15.123456, zoom: 2.8645, spot, visitMinutes };
+      assert.deepEqual(read(shareHash(state)), state);
+    }
+  }
+});
+
+test('reject missing, unsupported or noncanonical visit durations with the whole view', () => {
+  for (const pin of ['', '/-10/-15']) {
+    const hash = `#v2/2026-06-21/1190/-10/-15/3${pin}`;
+    for (const suffix of ['', '/', '/0', '/-15', '/20', '/015', '/30.0', '/60min', '/60/15']) {
+      assert.equal(read(hash + suffix), null, hash + suffix);
+    }
   }
 });
 
@@ -37,7 +52,7 @@ test('elapsed minutes preserve spring midnight bounds and both autumn 02:30 inst
 
 test('reject invalid links as a whole rather than displaying a different estimate', () => {
   for (const hash of [
-    '', '#v2/2026-06-21/0/0/0/1', '#v1/2026-06-21/0/0/0/1/3', '#v1/2026-06-21/0/0/0/1/3/4/5',
+    '', '#v3/2026-06-21/0/0/0/1/30', '#v1/2026-06-21/0/0/0/1/3', '#v1/2026-06-21/0/0/0/1/3/4/5',
     '#v1/2026-06-21//0/0/1', '#v1/2026-06-21/0/0/0/1/1x/2', '#v1/2026-06-21/0/0/0/1/0/%',
   ]) assert.equal(read(hash), null, hash);
   for (const invalid of [

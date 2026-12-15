@@ -8,6 +8,7 @@ const radians = Math.PI / 180;
 // True north points clockwise from RD grid north at Nieuwmarkt.
 export const gridConvergence = 0.385;
 export const step = 5;
+export const defaultVisitMinutes = 30;
 
 export function amsterdamNow(epochMilliseconds = Date.now()) {
   const time = Temporal.Instant.fromEpochMilliseconds(epochMilliseconds).toZonedDateTimeISO(zone);
@@ -55,10 +56,10 @@ export function remainingSunMinutes(intervals, elapsed) {
   return minutes;
 }
 
-export function firstSunnyHalfHour(intervals, elapsed) {
+export function firstSunnyVisit(intervals, elapsed, minutes = defaultVisitMinutes) {
   for (const { start, end } of intervals) {
     const candidate = Math.max(start, elapsed);
-    if (end - candidate >= 30) return candidate;
+    if (end - candidate >= minutes) return candidate;
   }
 }
 
