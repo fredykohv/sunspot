@@ -2,7 +2,9 @@ import {
   CalendarDays, ChevronLeft, ChevronRight, Info, Link, LocateFixed, MapPin, Minus, Moon,
   Plus, Sun, Sunrise, Sunset, X, createIcons,
 } from 'lucide';
-import { clock, daylightSamples, daylightTimes, localDay, spotStatus, step, sunAt, zoneLabel } from './solar.js';
+import {
+  clock, daylightSamples, daylightTimes, localDay, remainingSunMinutes, spotStatus, step, sunAt, zoneLabel,
+} from './solar.js';
 import { createMap } from './map.js';
 import { readShareHash, shareHash } from './share.js';
 import { timeScale } from './timeline.js';
@@ -30,12 +32,19 @@ let night;
 let spotIntervals;
 let map;
 
+function duration(minutes) {
+  const hours = Math.floor(minutes / 60);
+  return [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ') || '0 min';
+}
+
 function showSpotLight() {
+  if (!spotIntervals) return;
+  const elapsed = slider.valueAsNumber;
   const light = $('spot-light');
-  const { text, activeIndex } = spotIntervals
-    ? spotStatus(day, spotIntervals, slider.valueAsNumber, night)
-    : { text: '', activeIndex: -1 };
+  const { text, activeIndex } = spotStatus(day, spotIntervals, elapsed, night);
   if (light.textContent !== text) light.textContent = text;
+  const remaining = duration(remainingSunMinutes(spotIntervals, elapsed));
+  if ($('remaining').textContent !== remaining) $('remaining').textContent = remaining;
   for (let i = 0; i < ranges.children.length; i++) {
     const button = ranges.children[i];
     const current = i === activeIndex ? 'time' : null;
@@ -71,18 +80,16 @@ function showSpotDetails(result) {
   $('hint').hidden = !!result;
   $('clear-spot').hidden = !result;
   ranges.replaceChildren();
-  $('total').textContent = '';
-  $('estimate').textContent = '';
-  if (!result) return;
-  if (result.kind !== 'Ground') {
-    $('total').textContent = result.kind;
-    $('estimate').textContent = 'Select ground for sun hours.';
+  $('sun-hours').hidden = !spotIntervals;
+  if (!spotIntervals) {
+    $('spot-light').textContent = result?.kind ?? '';
+    $('remaining').textContent = '';
+    $('total').textContent = '';
+    $('estimate').textContent = result ? 'Select ground for sun hours.' : '';
     return;
   }
   const { minutes, intervals } = result;
-  const hours = Math.floor(minutes / 60);
-  const duration = [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
-  $('total').textContent = `Daily sun · ${duration || '0 min'}`;
+  $('total').textContent = duration(minutes);
   for (const { start, end } of intervals) {
     const time = day.at(start);
     const range = document.createElement('button');

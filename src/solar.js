@@ -36,6 +36,14 @@ export function zoneLabel(time) {
   return time.offset === '+02:00' ? 'CEST' : 'CET';
 }
 
+export function remainingSunMinutes(intervals, elapsed) {
+  let minutes = 0;
+  for (const { start, end } of intervals) {
+    if (end > elapsed) minutes += end - Math.max(start, elapsed);
+  }
+  return minutes;
+}
+
 export function spotStatus(day, intervals, elapsed, night) {
   if (!intervals.length) {
     return { text: night ? 'Night · No sun all day' : 'In shade all day', activeIndex: -1 };

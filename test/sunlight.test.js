@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../public/nieuwmarkt.json' with { type: 'json' };
-import { daylightSamples, localDay, spotStatus, sunAt } from '../src/solar.js';
+import { daylightSamples, localDay, remainingSunMinutes, spotStatus, sunAt } from '../src/solar.js';
 import { prepareBlock, sunlightAt } from '../src/shadows.js';
 import { timeScale } from '../src/timeline.js';
 
@@ -22,6 +22,25 @@ test('Nieuwmarkt: count each lit step once and keep a five-minute shadow gap', (
     minutes: 740,
     intervals: [{ start: 475, end: 495 }, { start: 510, end: 1215 }, { start: 1220, end: 1235 }],
   });
+});
+
+test('remaining sun at the shared pin excludes past sunlight and gaps between intervals', () => {
+  const daylight = daylightSamples(localDay('2026-06-21'));
+  const { intervals, minutes } = sunlightAt(blocks, { x: -10, y: -15 }, daylight);
+  for (const [elapsed, remaining] of [
+    [0, minutes], [475, minutes], [495, 720], [510, 720], [1020, 210],
+    [1215, 15], [1220, 15], [1230, 5], [1235, 0], [1435, 0],
+  ]) {
+    assert.equal(remainingSunMinutes(intervals, elapsed), remaining, `at minute ${elapsed}`);
+  }
+});
+
+test('remaining sun uses elapsed minutes at Amsterdam noon on clock-change days', () => {
+  for (const [date, remaining] of [['2026-03-29', 415], ['2026-10-25', 260]]) {
+    const day = localDay(date);
+    const { intervals } = sunlightAt(blocks, { x: -10, y: -15 }, daylightSamples(day));
+    assert.equal(remainingSunMinutes(intervals, day.elapsed(12, 0)), remaining);
+  }
 });
 
 test('the spot band preserves the five-minute gap and distinguishes shade from no ground selection', () => {
@@ -76,6 +95,7 @@ test('ground beside De Waag can stay shaded all winter day', () => {
   const day = localDay('2026-12-21');
   const result = sunlightAt(blocks, { x: -36, y: -46 }, daylightSamples(day));
   assert.deepEqual(result, { minutes: 0, intervals: [] });
+  assert.equal(remainingSunMinutes(result.intervals, 720), 0);
   assert.deepEqual(spotStatus(day, result.intervals, 720, false), { text: 'In shade all day', activeIndex: -1 });
   assert.deepEqual(spotStatus(day, result.intervals, 0, true), { text: 'Night · No sun all day', activeIndex: -1 });
 });
