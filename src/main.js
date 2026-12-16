@@ -27,7 +27,7 @@ const band = $('spot-band');
 const showChange = timeJump($('spot-light'), 'Jump to the next change in direct sun');
 const visit = $('visit');
 const showVisit = timeJump($('visit-range'), 'Jump to the start of the sunny visit');
-const latest = $('latest-start');
+const showLatest = timeJump($('latest-start'), 'Jump to the latest start of the sunny visit');
 const defaultHour = 17;
 let day;
 let scale;
@@ -50,8 +50,8 @@ function timeJump(container, action) {
     if (!button.value) button.replaceWith(label.textContent);
   };
   return (text, target, until = '') => {
-    if (target === undefined && document.activeElement !== button) {
-      if (container.textContent !== text) container.textContent = text;
+    if (target === undefined && (!text || document.activeElement !== button)) {
+      if (button.isConnected || container.textContent !== text) container.textContent = text;
       return;
     }
     button.value = target ?? '';
@@ -73,9 +73,9 @@ function selectVisit(minutes) {
 }
 
 function showVisitRange() {
-  const { text, target, latestStart = '' } = visitStatus(day, spotIntervals, slider.valueAsNumber, visitMinutes());
+  const { text, target, latestStart, latestTarget } = visitStatus(day, spotIntervals, slider.valueAsNumber, visitMinutes());
   showVisit(text, target);
-  if (latest.textContent !== latestStart) latest.textContent = latestStart;
+  showLatest(latestStart ?? '', latestTarget);
 }
 
 function showSpotLight() {
@@ -127,7 +127,7 @@ function showSpotDetails(result) {
   if (!spotIntervals) {
     $('spot-light').textContent = result?.kind ?? '';
     $('visit-range').textContent = '';
-    latest.textContent = '';
+    showLatest('');
     $('remaining').textContent = '';
     $('total').textContent = '';
     $('estimate').textContent = result ? 'Select ground for sun hours.' : '';

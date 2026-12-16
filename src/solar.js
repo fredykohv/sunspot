@@ -84,8 +84,11 @@ export function visitStatus(day, intervals, elapsed, minutes) {
     if (length < minutes) return { text: `${length} min instead: ${range}` };
     const last = day.at(latest);
     const latestStart = `Latest start: ${clock(last)} ${zoneLabel(last)}`;
-    if (first === elapsed) return { text: `Sunny visit: ${range}`, latestStart };
-    return { text: `Go to ${range}`, target: first, latestStart };
+    const result = first === elapsed
+      ? { text: `Sunny visit: ${range}`, latestStart }
+      : { text: `Go to ${range}`, target: first, latestStart };
+    if (latest > elapsed) result.latestTarget = latest;
+    return result;
   }
   return { text: `No ${minutes} min stretch of sun left` };
 }

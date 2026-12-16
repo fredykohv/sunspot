@@ -174,7 +174,7 @@ canvas { pointer-events: none; }
 }
 #visit label:has(:focus-visible) { outline: 3px solid #367db3; outline-offset: 1px; }
 .spot:has(#intervals:not(:empty)) #visit-result { display: grid; align-content: center; min-height: 42px; }
-#visit-range:not(:empty) { display: flex; align-items: center; min-height: 24px; }
+#visit-result > div:not(:empty) { display: flex; align-items: center; min-height: 24px; }
 #visit-result button { flex: 1; justify-content: flex-start; }
 #latest-start { color: var(--muted); line-height: 1.1; }
 #intervals:not(:empty) {

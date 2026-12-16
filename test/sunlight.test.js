@@ -67,7 +67,12 @@ test('latest start skips short intervals, accepts exact fits and expires after t
   const day = localDay('2026-06-21');
   const { intervals } = sunlightAt(blocks, { x: -10, y: -15 }, daylightSamples(day));
   for (const [minutes, latest, label] of [[15, 1220, '20:20'], [30, 1185, '19:45'], [60, 1155, '19:15']]) {
-    assert.equal(visitStatus(day, intervals, 1020, minutes).latestStart, `Latest start: ${label} CEST`);
+    const visit = visitStatus(day, intervals, 1020, minutes);
+    assert.equal(visit.latestStart, `Latest start: ${label} CEST`);
+    assert.equal(visit.latestTarget, latest);
+    const atLatest = visitStatus(day, intervals, latest, minutes);
+    assert.equal(atLatest.latestStart, visit.latestStart);
+    assert.equal(atLatest.latestTarget, undefined);
     assert.deepEqual(sunnyVisitStarts(intervals, latest, minutes), { first: latest, latest });
     assert.deepEqual(sunnyVisitStarts(intervals, latest + 5, minutes), { first: undefined, latest: undefined });
   }
@@ -77,17 +82,17 @@ test('visit ranges end after the chosen duration and jump only to a later start'
   const day = localDay('2026-06-21');
   const { intervals } = sunlightAt(blocks, { x: -10, y: -15 }, daylightSamples(day));
   for (const [elapsed, minutes, expected] of [
-    [475, 15, { text: 'Sunny visit: 07:55–08:10 CEST', latestStart: 'Latest start: 20:20 CEST' }],
-    [475, 30, { text: 'Go to 08:30–09:00 CEST', target: 510, latestStart: 'Latest start: 19:45 CEST' }],
-    [475, 60, { text: 'Go to 08:30–09:30 CEST', target: 510, latestStart: 'Latest start: 19:15 CEST' }],
-    [510, 60, { text: 'Sunny visit: 08:30–09:30 CEST', latestStart: 'Latest start: 19:15 CEST' }],
+    [475, 15, { text: 'Sunny visit: 07:55–08:10 CEST', latestStart: 'Latest start: 20:20 CEST', latestTarget: 1220 }],
+    [475, 30, { text: 'Go to 08:30–09:00 CEST', target: 510, latestStart: 'Latest start: 19:45 CEST', latestTarget: 1185 }],
+    [475, 60, { text: 'Go to 08:30–09:30 CEST', target: 510, latestStart: 'Latest start: 19:15 CEST', latestTarget: 1155 }],
+    [510, 60, { text: 'Sunny visit: 08:30–09:30 CEST', latestStart: 'Latest start: 19:15 CEST', latestTarget: 1155 }],
     [1185, 30, { text: 'Sunny visit: 19:45–20:15 CEST', latestStart: 'Latest start: 19:45 CEST' }],
     [1185, 60, { text: '30 min instead: 19:45–20:15 CEST' }],
-    [1190, 15, { text: 'Sunny visit: 19:50–20:05 CEST', latestStart: 'Latest start: 20:20 CEST' }],
+    [1190, 15, { text: 'Sunny visit: 19:50–20:05 CEST', latestStart: 'Latest start: 20:20 CEST', latestTarget: 1220 }],
     [1190, 30, { text: '15 min instead: 19:50–20:05 CEST' }],
     [1190, 60, { text: '15 min instead: 19:50–20:05 CEST' }],
     [1205, 60, { text: '15 min instead: 20:20–20:35 CEST' }],
-    [1215, 15, { text: 'Go to 20:20–20:35 CEST', target: 1220, latestStart: 'Latest start: 20:20 CEST' }],
+    [1215, 15, { text: 'Go to 20:20–20:35 CEST', target: 1220, latestStart: 'Latest start: 20:20 CEST', latestTarget: 1220 }],
     [1225, 60, { text: 'No 60 min stretch of sun left' }],
     [1225, 15, { text: 'No 15 min stretch of sun left' }],
   ]) {
@@ -100,7 +105,7 @@ test('a later half-hour beats an immediate quarter-hour when an hour cannot fit'
   const intervals = [{ start: 600, end: 615 }, { start: 620, end: 650 }, { start: 655, end: 700 }];
   assert.deepEqual(visitStatus(day, intervals, 600, 60), { text: '30 min instead: 10:20–10:50 CET' });
   assert.deepEqual(visitStatus(day, intervals, 600, 30), {
-    text: 'Go to 10:20–10:50 CET', target: 620, latestStart: 'Latest start: 11:10 CET',
+    text: 'Go to 10:20–10:50 CET', target: 620, latestStart: 'Latest start: 11:10 CET', latestTarget: 670,
   });
 });
 
@@ -112,7 +117,7 @@ test('the half-hour starts and ends in elapsed minutes on short and long Amsterd
     const day = localDay(date);
     const { intervals } = sunlightAt(blocks, { x: -10, y: -15 }, daylightSamples(day));
     assert.deepEqual(visitStatus(day, intervals, 0, 30), {
-      text: `Go to ${range}`, target: first, latestStart: `Latest start: ${label}`,
+      text: `Go to ${range}`, target: first, latestStart: `Latest start: ${label}`, latestTarget: latest,
     });
     assert.deepEqual(sunnyVisitStarts(intervals, latest), { first: latest, latest });
     assert.equal(sunnyVisitStarts(intervals, latest + 5).latest, undefined);
