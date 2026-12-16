@@ -63,6 +63,18 @@ export function firstSunnyVisit(intervals, elapsed, minutes = defaultVisitMinute
   }
 }
 
+export function visitStatus(day, intervals, elapsed, minutes) {
+  const start = firstSunnyVisit(intervals, elapsed, minutes);
+  if (start === undefined) return { text: `No ${minutes} min stretch of sun left` };
+
+  const from = day.at(start);
+  const to = day.at(start + minutes);
+  const startZone = from.offset === to.offset ? '' : ` ${zoneLabel(from)}`;
+  const range = `${clock(from)}${startZone}–${clock(to)} ${zoneLabel(to)}`;
+  if (start === elapsed) return { text: `Sunny visit: ${range}` };
+  return { text: `Go to ${range}`, target: start };
+}
+
 export function spotStatus(day, intervals, elapsed, night) {
   if (!intervals.length) {
     return { text: night ? 'Night · No sun all day' : 'In shade all day', activeIndex: -1 };

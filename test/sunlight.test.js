@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../public/nieuwmarkt.json' with { type: 'json' };
-import { daylightSamples, firstSunnyVisit, localDay, remainingSunMinutes, spotStatus, sunAt } from '../src/solar.js';
+import { daylightSamples, firstSunnyVisit, localDay, remainingSunMinutes, spotStatus, sunAt, visitStatus } from '../src/solar.js';
 import { prepareBlock, sunlightAt } from '../src/shadows.js';
 import { timeScale } from '../src/timeline.js';
 
@@ -63,16 +63,45 @@ test('a sunny visit must fit in one interval at or after the selected time', () 
   assert.equal(firstSunnyVisit([], 0, 15), undefined);
 });
 
+test('visit ranges end after the chosen duration and jump only to a later start', () => {
+  const day = localDay('2026-06-21');
+  const { intervals } = sunlightAt(blocks, { x: -10, y: -15 }, daylightSamples(day));
+  for (const [elapsed, minutes, expected] of [
+    [475, 15, { text: 'Sunny visit: 07:55–08:10 CEST' }],
+    [475, 30, { text: 'Go to 08:30–09:00 CEST', target: 510 }],
+    [475, 60, { text: 'Go to 08:30–09:30 CEST', target: 510 }],
+    [510, 60, { text: 'Sunny visit: 08:30–09:30 CEST' }],
+    [1185, 30, { text: 'Sunny visit: 19:45–20:15 CEST' }],
+    [1190, 15, { text: 'Sunny visit: 19:50–20:05 CEST' }],
+    [1190, 30, { text: 'No 30 min stretch of sun left' }],
+    [1190, 60, { text: 'No 60 min stretch of sun left' }],
+    [1215, 15, { text: 'Go to 20:20–20:35 CEST', target: 1220 }],
+  ]) {
+    assert.deepEqual(visitStatus(day, intervals, elapsed, minutes), expected);
+  }
+});
+
 test('the half-hour starts and ends in elapsed minutes on short and long Amsterdam days', () => {
-  for (const [date, first, last] of [
-    ['2026-03-29', 580, [18, 25]], ['2026-10-25', 650, [15, 50]],
+  for (const [date, first, last, range] of [
+    ['2026-03-29', 580, [18, 25], '10:40–11:10 CEST'],
+    ['2026-10-25', 650, [15, 50], '09:50–10:20 CET'],
   ]) {
     const day = localDay(date);
     const { intervals } = sunlightAt(blocks, { x: -10, y: -15 }, daylightSamples(day));
     const latest = day.elapsed(...last);
-    assert.equal(firstSunnyVisit(intervals, 0), first);
+    assert.deepEqual(visitStatus(day, intervals, 0, 30), { text: `Go to ${range}`, target: first });
     assert.equal(firstSunnyVisit(intervals, latest), latest);
     assert.equal(firstSunnyVisit(intervals, latest + 5), undefined);
+  }
+});
+
+test('a range across a clock change labels both offsets for the same elapsed duration', () => {
+  for (const [date, start, range] of [
+    ['2026-03-29', 115, '01:55 CET–03:10 CEST'],
+    ['2026-10-25', 175, '02:55 CEST–02:10 CET'],
+  ]) {
+    const intervals = [{ start, end: start + 15 }];
+    assert.deepEqual(visitStatus(localDay(date), intervals, start, 15), { text: `Sunny visit: ${range}` });
   }
 });
 

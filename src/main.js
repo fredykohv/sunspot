@@ -3,8 +3,8 @@ import {
   Plus, Sun, Sunrise, Sunset, X, createIcons,
 } from 'lucide';
 import {
-  amsterdamNow, clock, daylightSamples, daylightTimes, defaultVisitMinutes, duration, firstSunnyVisit, localDay,
-  remainingSunMinutes, spotStatus, step, sunAt, zoneLabel,
+  amsterdamNow, clock, daylightSamples, daylightTimes, defaultVisitMinutes, duration, localDay,
+  remainingSunMinutes, spotStatus, step, sunAt, visitStatus, zoneLabel,
 } from './solar.js';
 import { createMap } from './map.js';
 import { readShareHash, shareHash } from './share.js';
@@ -26,7 +26,7 @@ const ranges = $('intervals');
 const band = $('spot-band');
 const showChange = timeJump($('spot-light'), 'Jump to the next change in direct sun');
 const visit = $('visit');
-const showVisit = timeJump($('visit-result'), 'Jump to the start of uninterrupted sun');
+const showVisit = timeJump($('visit-result'), 'Jump to the start of the sunny visit');
 const defaultHour = 17;
 let day;
 let scale;
@@ -71,18 +71,9 @@ function selectVisit(minutes) {
   visit.querySelector(`[value="${minutes}"]`).checked = true;
 }
 
-function showVisitStart() {
-  const minutes = visitMinutes();
-  const elapsed = slider.valueAsNumber;
-  const start = firstSunnyVisit(spotIntervals, elapsed, minutes);
-  if (start === undefined) {
-    showVisit(`No ${minutes} min stretch of sun left`);
-  } else if (start === elapsed) {
-    showVisit(`${minutes} min of sun from selected time`);
-  } else {
-    const time = day.at(start);
-    showVisit(`${minutes} min of sun: Go to ${clock(time)} ${zoneLabel(time)}`, start);
-  }
+function showVisitRange() {
+  const { text, target } = visitStatus(day, spotIntervals, slider.valueAsNumber, visitMinutes());
+  showVisit(text, target);
 }
 
 function showSpotLight() {
@@ -90,7 +81,7 @@ function showSpotLight() {
   const elapsed = slider.valueAsNumber;
   const { text, until, activeIndex, nextChange } = spotStatus(day, spotIntervals, elapsed, night);
   showChange(text, nextChange, until);
-  showVisitStart();
+  showVisitRange();
   const remaining = duration(remainingSunMinutes(spotIntervals, elapsed));
   if ($('remaining').textContent !== remaining) $('remaining').textContent = remaining;
   for (let i = 0; i < ranges.children.length; i++) {
@@ -234,7 +225,7 @@ $('later').onclick = () => {
   selectTime();
 };
 ranges.onclick = jumpToTime;
-visit.onchange = showVisitStart;
+visit.onchange = showVisitRange;
 selectVisit(defaultVisitMinutes);
 date.onchange = () => {
   if (date.reportValidity()) selectDate(date.value);
