@@ -1,5 +1,5 @@
 import { maxZoom } from './map.js';
-import { defaultVisitMinutes, localDay, step } from './solar.js';
+import { defaultVisitMinutes, localDay, step, visitDurations } from './solar.js';
 
 export function shareHash({ date, elapsed, centerX, centerY, zoom, spot, visitMinutes = defaultVisitMinutes }) {
   const fields = ['#v2', date, elapsed, centerX, centerY, zoom];
@@ -17,7 +17,7 @@ export function readShareHash(hash, { width, height }, { min, max }) {
   const numbers = fields.map(Number);
   if (numbers.some((n, i) => !Number.isFinite(n) || String(n) !== fields[i])) return null;
   const visitMinutes = version === '#v2' ? numbers.pop() : defaultVisitMinutes;
-  if (![15, 30, 60].includes(visitMinutes)) return null;
+  if (!visitDurations.includes(visitMinutes)) return null;
   if (numbers.length !== 4 && numbers.length !== 6) return null;
   const [elapsed, centerX, centerY, zoom, x, y] = numbers;
   const inMap = (x, y) => Math.abs(x) <= width / 2 && Math.abs(y) <= height / 2;

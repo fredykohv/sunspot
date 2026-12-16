@@ -9,6 +9,7 @@ const radians = Math.PI / 180;
 export const gridConvergence = 0.385;
 export const step = 5;
 export const defaultVisitMinutes = 30;
+export const visitDurations = [60, 30, 15]; // Try the longest supported visit first.
 
 export function amsterdamNow(epochMilliseconds = Date.now()) {
   const time = Temporal.Instant.fromEpochMilliseconds(epochMilliseconds).toZonedDateTimeISO(zone);
@@ -63,16 +64,24 @@ export function firstSunnyVisit(intervals, elapsed, minutes = defaultVisitMinute
   }
 }
 
-export function visitStatus(day, intervals, elapsed, minutes) {
-  const start = firstSunnyVisit(intervals, elapsed, minutes);
-  if (start === undefined) return { text: `No ${minutes} min stretch of sun left` };
-
+function visitRange(day, start, minutes) {
   const from = day.at(start);
   const to = day.at(start + minutes);
   const startZone = from.offset === to.offset ? '' : ` ${zoneLabel(from)}`;
-  const range = `${clock(from)}${startZone}–${clock(to)} ${zoneLabel(to)}`;
-  if (start === elapsed) return { text: `Sunny visit: ${range}` };
-  return { text: `Go to ${range}`, target: start };
+  return `${clock(from)}${startZone}–${clock(to)} ${zoneLabel(to)}`;
+}
+
+export function visitStatus(day, intervals, elapsed, minutes) {
+  for (const length of visitDurations) {
+    if (length > minutes) continue;
+    const start = firstSunnyVisit(intervals, elapsed, length);
+    if (start === undefined) continue;
+    const range = visitRange(day, start, length);
+    if (length < minutes) return { text: `${length} min instead: ${range}` };
+    if (start === elapsed) return { text: `Sunny visit: ${range}` };
+    return { text: `Go to ${range}`, target: start };
+  }
+  return { text: `No ${minutes} min stretch of sun left` };
 }
 
 export function spotStatus(day, intervals, elapsed, night) {

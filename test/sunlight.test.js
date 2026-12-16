@@ -72,13 +72,24 @@ test('visit ranges end after the chosen duration and jump only to a later start'
     [475, 60, { text: 'Go to 08:30–09:30 CEST', target: 510 }],
     [510, 60, { text: 'Sunny visit: 08:30–09:30 CEST' }],
     [1185, 30, { text: 'Sunny visit: 19:45–20:15 CEST' }],
+    [1185, 60, { text: '30 min instead: 19:45–20:15 CEST' }],
     [1190, 15, { text: 'Sunny visit: 19:50–20:05 CEST' }],
-    [1190, 30, { text: 'No 30 min stretch of sun left' }],
-    [1190, 60, { text: 'No 60 min stretch of sun left' }],
+    [1190, 30, { text: '15 min instead: 19:50–20:05 CEST' }],
+    [1190, 60, { text: '15 min instead: 19:50–20:05 CEST' }],
+    [1205, 60, { text: '15 min instead: 20:20–20:35 CEST' }],
     [1215, 15, { text: 'Go to 20:20–20:35 CEST', target: 1220 }],
+    [1225, 60, { text: 'No 60 min stretch of sun left' }],
+    [1225, 15, { text: 'No 15 min stretch of sun left' }],
   ]) {
     assert.deepEqual(visitStatus(day, intervals, elapsed, minutes), expected);
   }
+});
+
+test('a later half-hour beats an immediate quarter-hour when an hour cannot fit', () => {
+  const day = localDay('2026-12-21');
+  const intervals = [{ start: 600, end: 615 }, { start: 620, end: 650 }, { start: 655, end: 700 }];
+  assert.deepEqual(visitStatus(day, intervals, 600, 60), { text: '30 min instead: 10:20–10:50 CET' });
+  assert.deepEqual(visitStatus(day, intervals, 600, 30), { text: 'Go to 10:20–10:50 CET', target: 620 });
 });
 
 test('the half-hour starts and ends in elapsed minutes on short and long Amsterdam days', () => {
