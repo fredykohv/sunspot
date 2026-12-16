@@ -26,7 +26,8 @@ const ranges = $('intervals');
 const band = $('spot-band');
 const showChange = timeJump($('spot-light'), 'Jump to the next change in direct sun');
 const visit = $('visit');
-const showVisit = timeJump($('visit-result'), 'Jump to the start of the sunny visit');
+const showVisit = timeJump($('visit-range'), 'Jump to the start of the sunny visit');
+const latest = $('latest-start');
 const defaultHour = 17;
 let day;
 let scale;
@@ -72,8 +73,9 @@ function selectVisit(minutes) {
 }
 
 function showVisitRange() {
-  const { text, target } = visitStatus(day, spotIntervals, slider.valueAsNumber, visitMinutes());
+  const { text, target, latestStart = '' } = visitStatus(day, spotIntervals, slider.valueAsNumber, visitMinutes());
   showVisit(text, target);
+  if (latest.textContent !== latestStart) latest.textContent = latestStart;
 }
 
 function showSpotLight() {
@@ -124,7 +126,8 @@ function showSpotDetails(result) {
   visit.hidden = !spotIntervals;
   if (!spotIntervals) {
     $('spot-light').textContent = result?.kind ?? '';
-    $('visit-result').textContent = '';
+    $('visit-range').textContent = '';
+    latest.textContent = '';
     $('remaining').textContent = '';
     $('total').textContent = '';
     $('estimate').textContent = result ? 'Select ground for sun hours.' : '';

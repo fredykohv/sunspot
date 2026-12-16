@@ -57,11 +57,15 @@ export function remainingSunMinutes(intervals, elapsed) {
   return minutes;
 }
 
-export function firstSunnyVisit(intervals, elapsed, minutes = defaultVisitMinutes) {
+export function sunnyVisitStarts(intervals, elapsed, minutes = defaultVisitMinutes) {
+  let first, latest;
   for (const { start, end } of intervals) {
     const candidate = Math.max(start, elapsed);
-    if (end - candidate >= minutes) return candidate;
+    if (end - candidate < minutes) continue;
+    first ??= candidate;
+    latest = end - minutes;
   }
+  return { first, latest };
 }
 
 function visitRange(day, start, minutes) {
@@ -74,12 +78,14 @@ function visitRange(day, start, minutes) {
 export function visitStatus(day, intervals, elapsed, minutes) {
   for (const length of visitDurations) {
     if (length > minutes) continue;
-    const start = firstSunnyVisit(intervals, elapsed, length);
-    if (start === undefined) continue;
-    const range = visitRange(day, start, length);
+    const { first, latest } = sunnyVisitStarts(intervals, elapsed, length);
+    if (first === undefined) continue;
+    const range = visitRange(day, first, length);
     if (length < minutes) return { text: `${length} min instead: ${range}` };
-    if (start === elapsed) return { text: `Sunny visit: ${range}` };
-    return { text: `Go to ${range}`, target: start };
+    const last = day.at(latest);
+    const latestStart = `Latest start: ${clock(last)} ${zoneLabel(last)}`;
+    if (first === elapsed) return { text: `Sunny visit: ${range}`, latestStart };
+    return { text: `Go to ${range}`, target: first, latestStart };
   }
   return { text: `No ${minutes} min stretch of sun left` };
 }

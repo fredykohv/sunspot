@@ -22,6 +22,7 @@ Open the loopback URL printed by Vite (normally <http://127.0.0.1:5173/>). `npm 
 - Choose **Show pin** (the pink pin button near the crosshair) to find your spot after panning away. Click or tap it, or Tab to it and press Enter or Space. It appears only while a spot is selected.
 - The spot status shows how long the current sun lasts or how long to wait for sun. **Sun left** also counts later sunny intervals. Tap or click the underlined status, or Tab to it and press Enter or Space, to jump to the next change. Repeat to step through the changes on that date.
 - Under **Visit**, choose **15 min**, **30 min** (default) or **60 min**. Tap or click a duration, or Tab to the selected option and use the arrow keys. SunSpot shows the earliest start and end of a visit in uninterrupted sun, in Amsterdam time. If it starts later, choose the underlined **Go to** range, or Tab to it and press Enter or Space, to jump to the start.
+- **Latest start** shows the last time you can begin the full visit that day. Not every start between the earliest and latest works. Check the pink intervals for gaps in the sun.
 - If your visit no longer fits that day, look for **15 min instead** or **30 min instead**. Select the suggested duration if you want to use it. Until then, **Copy link** keeps your original choice.
 - Compare the gold daylight curve with the pink **Direct sun at pin** band below it. Drag across either row to change the time. A check mark and a thicker pink bar identify the interval at the selected time. Tap or click a listed interval to jump to its start, or Tab to it and press Enter or Space. Scroll the list for more intervals on short screens.
 - Choose **Copy link** (the chain icon on smaller screens) to share the current view and visit duration, with or without a pin. If the browser blocks copying, use your device’s Copy command on the selected link. Copy a new link after changing the view.
@@ -198,6 +199,12 @@ At [19:45 in Nieuwmarkt](https://fredykohv.github.io/sunspot/#v2/2026-06-21/1185
 
 SunSpot checks the rest of the selected Amsterdam day for your full visit first. At [07:55](https://fredykohv.github.io/sunspot/#v2/2026-06-21/475/-10/-15/3/-10/-15/60), it still offers the full hour at **08:30**. Otherwise it shows the earliest range for the longest shorter choice that fits. It does not combine separate sunny intervals or suggest visits under 15 minutes. Estimates use five-minute samples at ground pins and can miss brief shadows.
 
+## Milestone 20: Latest sunny start
+
+At [17:00 in Nieuwmarkt](https://fredykohv.github.io/sunspot/#v2/2026-06-21/1020/-10/-15/3/-10/-15/30), a **30 min** visit can start at **19:45 CEST** and end just as shade arrives at 20:15. For **60 min**, the latest start is **19:15**. Only **15 min** fits the final stretch from **20:20 to 20:35**. A 15-minute visit starting at 20:10 would cross the five-minute gap.
+
+SunSpot checks each uninterrupted stretch at or after the selected time, using elapsed minutes on the selected Amsterdam date. If no stretch fits, **Latest start** disappears. A shorter suggestion does not change the selected duration or the shared link. The estimate uses five-minute samples of building shadows under clear skies and can miss brief shade.
+
 ## Verification and handoff
 
 Run `npm test` for pin placement around panels and map edges, share-link round trips and invalid inputs, spot intervals, chart alignment, boundary times and totals, both panorama comparisons, reference bearings, lengths, night and DST transitions. `npm run build` creates a static build in `dist/`. Reference for the solar cases: [US Naval Observatory altitude and azimuth tables](https://aa.usno.navy.mil/data/AltAz) for Amsterdam, UTC+2 on 21 June and UTC+1 on 21 December 2026.
@@ -206,7 +213,7 @@ For a visual check, compare De Waag at 09:00 and 17:00 on 21 June. Its shadow sh
 
 To check a jump across a clock change, start at midnight on [29 March](https://fredykohv.github.io/sunspot/#v1/2026-03-29/0/-10/-15/3/-10/-15) or [25 October](https://fredykohv.github.io/sunspot/#v1/2026-10-25/0/-10/-15/3/-10/-15). The wait should be **9 h 40 min** in March and **10 h 50 min** in October. Choose the underlined night status. It should take you to the start of the first interval: **10:40 CEST** (580 elapsed minutes) or **09:50 CET** (650 elapsed minutes), respectively.
 
-**Next fresh session:** Show the latest start time for the chosen visit so visitors know how long they can delay leaving. At the example pin at 17:00, a 30-minute visit can start as late as **19:45 CEST**. The final sunny interval at 20:20 is too short.
+**Next fresh session:** Let visitors jump to **Latest start** to see the map at their last chance for a full sunny visit. Keep the date, duration, pin and map view unchanged.
 
 ## Publication
 

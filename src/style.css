@@ -173,8 +173,10 @@ canvas { pointer-events: none; }
   font-weight: 800;
 }
 #visit label:has(:focus-visible) { outline: 3px solid #367db3; outline-offset: 1px; }
-#visit-result:not(:empty) { display: flex; align-items: center; min-height: 36px; }
-#visit-result button { justify-content: flex-start; }
+.spot:has(#intervals:not(:empty)) #visit-result { display: grid; align-content: center; min-height: 42px; }
+#visit-range:not(:empty) { display: flex; align-items: center; min-height: 24px; }
+#visit-result button { flex: 1; justify-content: flex-start; }
+#latest-start { color: var(--muted); line-height: 1.1; }
 #intervals:not(:empty) {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -476,7 +478,7 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
 @media (max-height: 740px), (max-width: 920px) and (max-height: 770px) {
   #visit:not([hidden]) { margin-top: 5px; }
   #visit label { min-height: 30px; }
-  #visit-result:not(:empty) { min-height: 28px; }
+  .spot:has(#intervals:not(:empty)) #visit-result { min-height: 38px; }
   #intervals:not(:empty) { max-height: 56px; margin-top: 2px; }
 }
 @media (min-height: 561px) and (max-height: 710px) {
@@ -486,10 +488,10 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   .timeline:has(#spot-band:not([hidden])) { height: 32px; margin-top: 12px; }
   .timeline:has(#spot-band:not([hidden])) + .chart-key { margin-bottom: 4px; }
   .controls:has(#spot-band:not([hidden])) .readings { padding-top: 5px; }
-  main:has(#spot-band:not([hidden])) #scale { bottom: 228px; }
+  main:has(#spot-band:not([hidden])) #scale { bottom: 218px; }
 }
 @media (max-width: 539px) and (max-height: 710px) {
-  main:has(#spot-band:not([hidden])) #scale { bottom: 272px; }
+  main:has(#spot-band:not([hidden])) #scale { bottom: 262px; }
 }
 @media (max-height: 560px) {
   header { height: 48px; }
@@ -550,6 +552,7 @@ dialog h3 { margin: 18px 0 -8px; font-size: 15px; }
   #visit label { min-height: 24px; }
 }
 @media (max-height: 385px) {
+  #visit-result, #latest-start { line-height: 1; }
   .spot:has(#intervals:not(:empty)) #spot-light { min-height: 30px; }
   #spot-light button { line-height: 1.05; }
   #spot-light button:not([aria-disabled]) span { text-underline-offset: 1px; }
